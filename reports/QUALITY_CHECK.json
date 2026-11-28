@@ -1,0 +1,21 @@
+{
+  "pages": 14,
+  "first_page_blank": true,
+  "toc_pages_verified": true,
+  "format": {
+    "page_width": 210,
+    "page_height": 297,
+    "left_margin": 30,
+    "right_margin": 15,
+    "top_margin": 20,
+    "bottom_margin": 20
+  },
+  "tests_passed": 37,
+  "static_runs": 12,
+  "dynamic_runs": 32,
+  "visual_review": "All 14 final pages inspected after native Word export and PNG rendering",
+  "report_sha256": {
+    "Отчет_ПР4.docx": "c484994adc8fcee86aa4e041295f02098f5f859b56ca5c9f3e6bc6fcb8877f60",
+    "Отчет_ПР4.pdf": "b1f2ad1cb6794fb1b9ebef79638b43b5776b0b92d01b6229eb5fcb2ef23c799c"
+  }
+}
