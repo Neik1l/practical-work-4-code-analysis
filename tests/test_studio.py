@@ -48,3 +48,23 @@ def test_negative_price_is_rejected():
 @pytest.mark.parametrize("case", ["normal", "empty", "invalid", "discount"])
 def test_cli_cases_are_supported(case):
     assert case in run_case(case)
+
+
+@pytest.mark.parametrize('raw,expected', [('5', 5), ('-1', None), ('', None), (' 2 ', 2)])
+def test_quantity_boundaries(raw, expected):
+    assert parse_quantity(raw) == expected
+
+
+def test_negative_discount_rejected():
+    with pytest.raises(ValueError):
+        invoice_total([], -1)
+
+
+def test_negative_quantity_rejected():
+    with pytest.raises(ValueError):
+        invoice_total([Service('Запись', 100, -1)])
+
+
+def test_unknown_cli_case_rejected():
+    with pytest.raises(ValueError):
+        run_case('unknown')
