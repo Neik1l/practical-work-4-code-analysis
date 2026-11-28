@@ -15,12 +15,12 @@ python -m pip install -r requirements-lock.txt
 bash tools/run_all.sh
 ```
 
-На другой машине сначала установите `g++ clang cppcheck python3-venv` пакетным менеджером Ubuntu. При занятом менеджере пакетов можно выполнить `bash tools/setup_tools.sh`: инструменты извлекаются локально. Для Clang 17 локальная установка предполагает системную `libLLVM-17.so.1`, имеющуюся на этом ноутбуке.
+На другой машине сначала установите `g++ cppcheck python3-venv` пакетным менеджером Ubuntu. При занятом менеджере пакетов можно выполнить `bash tools/setup_tools.sh`: инструменты извлекаются локально. Flawfinder использует Python и не требует библиотек LLVM.
 
 ## Что проверено
 
 - Python: Pylint, Ruff, Bandit; Coverage.py и cProfile.
-- C++: Cppcheck, Clang Static Analyzer, GCC `-fanalyzer`; ASan и UBSan в сборках GCC.
+- C++: Cppcheck, Flawfinder, GCC `-fanalyzer`; ASan и UBSan в сборках GCC.
 - 12 статических запусков, 32 динамических сценария.
 - Регрессионные тесты Python и C++; отдельные проверки каждого ожидаемого исключения и сообщения санитара.
 - Число тестов и измеренное покрытие: `reports/raw/tests.txt`, `reports/raw/test_coverage.txt`.

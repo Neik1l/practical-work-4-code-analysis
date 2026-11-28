@@ -13,6 +13,8 @@ import shutil
 import subprocess
 import sys
 import time
+import csv
+import io
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -60,8 +62,13 @@ def issue_count(name: str, data: str) -> int | None:
     if name == "cppcheck":
         try:
             elem = ET.fromstring(data)
-            return len(elem.findall(".//error"))
+            return sum(e.get('id') != 'checkersReport' for e in elem.findall(".//error"))
         except ET.ParseError:
+            return None
+    if name == "flawfinder":
+        try:
+            return len(list(csv.DictReader(io.StringIO(data))))
+        except csv.Error:
             return None
     if name in {"clang-analyzer", "gcc-analyzer"}:
         return len(re.findall(r":\d+(?::\d+)?: (?:warning|error):", data))
@@ -88,7 +95,7 @@ def main() -> None:
             ("python", "ruff", ["ruff", "check", "--output-format=json", "--select=E,F,B,S,A", py_source], "stdout"),
             ("python", "bandit", ["bandit", "-f", "json", "-q", py_source], "stdout"),
             ("cpp", "cppcheck", ["cppcheck", "--enable=all", "--xml", "--xml-version=2", "--suppress=missingIncludeSystem", cpp_source], "stderr"),
-            ("cpp", "clang-analyzer", ["clang++", "--analyze", "-std=c++17", "-o", os.devnull, cpp_source], "stderr"),
+            ("cpp", "flawfinder", ["flawfinder", "--csv", "--quiet", "--dataonly", cpp_source], "stdout"),
             ("cpp", "gcc-analyzer", ["g++", "-std=c++17", "-Wall", "-Wextra", "-Wpedantic", "-fanalyzer", "-c", "-o", os.devnull, cpp_source], "stderr"),
         ]
         for language, tool, cmd, stream in instruments:
