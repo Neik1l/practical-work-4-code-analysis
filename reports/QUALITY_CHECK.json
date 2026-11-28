@@ -1,21 +1,28 @@
 {
-  "pages": 14,
+  "pages": 16,
   "first_page_blank": true,
   "toc_pages_verified": true,
   "format": {
     "page_width": 210,
     "page_height": 297,
     "left_margin": 30,
-    "right_margin": 15,
+    "right_margin": 10,
     "top_margin": 20,
     "bottom_margin": 20
   },
   "tests_passed": 37,
   "static_runs": 12,
   "dynamic_runs": 32,
-  "visual_review": "All 14 final pages inspected after native Word export and PNG rendering",
+  "formatting_source": "PRAVILA_OFORMLENIYa_KR_KP_i_VKR.docx, supplied by user",
+  "heading_sizes_pt": [
+    18,
+    16,
+    14
+  ],
+  "table_caption": "Times New Roman 12 pt italic",
+  "visual_review": "All 16 final pages inspected after native Word export and PNG rendering",
   "report_sha256": {
-    "Отчет_ПР4.docx": "c484994adc8fcee86aa4e041295f02098f5f859b56ca5c9f3e6bc6fcb8877f60",
-    "Отчет_ПР4.pdf": "b1f2ad1cb6794fb1b9ebef79638b43b5776b0b92d01b6229eb5fcb2ef23c799c"
+    "Отчет_ПР4.docx": "9d81859da0e8781079b0904f519b3e2b7f887a10bbafaedb6f42889daf356eb3",
+    "Отчет_ПР4.pdf": "58cd0ceab7676b4b18cdd96828484f8de24ca762c2f6132797cdd3cbc0c30570"
   }
 }

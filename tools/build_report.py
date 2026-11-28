@@ -26,11 +26,11 @@ failures = sum(int(x.get('failures', '0')) + int(x.get('errors', '0')) for x in 
 d = Document()
 section = d.sections[0]
 section.page_width, section.page_height = Mm(210), Mm(297)
-section.left_margin, section.right_margin = Mm(30), Mm(15)
+section.left_margin, section.right_margin = Mm(30), Mm(10)
 section.top_margin, section.bottom_margin = Mm(20), Mm(20)
 section.footer_distance = Mm(10)
 section.different_first_page_header_footer = True
-for name in ('Normal', 'Title', 'Heading 1', 'Heading 2'):
+for name in ('Normal', 'Title', 'Heading 1', 'Heading 2', 'Heading 3', 'TOC Heading'):
     style = d.styles[name]
     style.font.name = 'Times New Roman'
     style.font.size = Pt(14)
@@ -41,13 +41,44 @@ normal.line_spacing = 1.5
 normal.first_line_indent = Mm(12.5)
 normal.space_after = Pt(0)
 normal.widow_control = True
-for name in ('Heading 1', 'Heading 2'):
+for name in ('Heading 1', 'Heading 2', 'Heading 3'):
     fmt = d.styles[name].paragraph_format
     fmt.space_before, fmt.space_after = Pt(0), Pt(12)
     fmt.line_spacing = 1.5
     fmt.first_line_indent = Mm(12.5)
     fmt.keep_with_next = True
     d.styles[name].font.bold = True
+    d.styles[name].font.size = Pt({'Heading 1': 18, 'Heading 2': 16, 'Heading 3': 14}[name])
+    fmt.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    fmt.widow_control = True
+    fmt.keep_together = True
+    if name != 'Heading 1':
+        fmt.space_before = Pt(24)
+d.styles['Heading 1'].font.all_caps = True
+d.styles['Heading 1'].paragraph_format.page_break_before = True
+toc_style = d.styles['TOC Heading']
+toc_style.font.size = Pt(18)
+toc_style.font.bold = True
+toc_style.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+toc_style.paragraph_format.first_line_indent = Mm(0)
+toc_style.paragraph_format.space_after = Pt(12)
+settings = d.settings.element
+hyphenation = OxmlElement('w:autoHyphenation')
+hyphenation.set(qn('w:val'), '0')
+settings.append(hyphenation)
+for name in ('TOC 1',):
+    if name not in d.styles:
+        from docx.enum.style import WD_STYLE_TYPE
+        d.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH)
+    st = d.styles[name]
+    st.font.name = 'Times New Roman'
+    st.font.size = Pt(14)
+    st.font.color.rgb = RGBColor(0, 0, 0)
+    st.paragraph_format.first_line_indent = Mm(0)
+    st.paragraph_format.line_spacing = 1.5
+    st.paragraph_format.space_after = Pt(0)
+    st.paragraph_format.tab_stops.add_tab_stop(Mm(170), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
+
 
 footer = section.footer.paragraphs[0]
 footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -61,26 +92,33 @@ run._r.addnext(field)
 def p(text='', bold=False, align=None):
     para = d.add_paragraph()
     para.add_run(text).bold = bold
+    previous = para._p.getprevious()
+    para.paragraph_format.space_before = Pt(6) if previous is not None and previous.tag == qn('w:tbl') else Pt(0)
     para.alignment = align or WD_ALIGN_PARAGRAPH.JUSTIFY
     return para
 
 
 def heading(text, first=False):
-    if not first:
-        d.add_page_break()
-    return d.add_paragraph(text, style='Heading 1')
+    para = d.add_paragraph(text.upper(), style='Heading 1')
+    if not text[:1].isdigit():
+        para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        para.paragraph_format.first_line_indent = Mm(0)
+    return para
 
 
 def table(caption, headers, rows, widths):
     cap = p(caption)
     cap.paragraph_format.first_line_indent = Mm(0)
     cap.paragraph_format.keep_with_next = True
-    cap.paragraph_format.space_before = Pt(8)
+    cap.paragraph_format.space_before = Pt(6)
     cap.paragraph_format.space_after = Pt(6)
     cap.paragraph_format.line_spacing = 1
+    for run in cap.runs:
+        run.font.size = Pt(12)
+        run.italic = True
     t = d.add_table(rows=1, cols=len(headers))
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
-    t.autofit = False
+    t.autofit = True
     for col, width in zip(t.columns, widths):
         col.width = Mm(width)
     for cell, val in zip(t.rows[0].cells, headers):
@@ -119,11 +157,10 @@ def table(caption, headers, rows, widths):
                 fmt.first_line_indent = Mm(0)
                 fmt.line_spacing = 1
                 fmt.space_before, fmt.space_after = Pt(2), Pt(2)
-                para.alignment = WD_ALIGN_PARAGRAPH.LEFT
+                para.alignment = WD_ALIGN_PARAGRAPH.CENTER if index == 0 else WD_ALIGN_PARAGRAPH.LEFT
                 for r in para.runs:
                     r.font.size = Pt(12)
                     r.bold = index == 0
-    p().paragraph_format.line_spacing = 0.5
     return t
 
 
@@ -138,37 +175,33 @@ def mono(text):
 
 # The intentionally blank first page is reserved for the student's cover sheet.
 d.add_page_break()
-title = d.add_paragraph('Отчет по практической работе 4', style='Title')
-title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-title.paragraph_format.first_line_indent = Mm(0)
-title.paragraph_format.space_after = Pt(12)
-sub = p('Анализаторы кода', bold=True, align=WD_ALIGN_PARAGRAPH.CENTER)
-sub.paragraph_format.first_line_indent = Mm(0)
-p('Исследованы два учебных приложения на Python и C++. Для каждого выполнены первичный и повторный статический и динамический анализы. Введены десять статических и шесть динамических дефектов. Все результаты получены при выполнении инструментов на данном ноутбуке.')
-p(f'Регрессионная проверка завершилась успешно: {tests} тестов, ошибок и неуспешных проверок {failures}. Наличие ожидаемых аварий в дефектных версиях проверено отдельными тестами и не считается отказом исправной программы.')
-p('Дата выполнения: 28 ноября 2026 г. Исходный код, сценарии воспроизведения и первичные журналы включены в локальный Git-репозиторий repository.')
-d.add_paragraph('Содержание', style='Heading 1')
+d.add_paragraph('СОДЕРЖАНИЕ', style='TOC Heading')
 contents = [
     '1 Цель работы и исследуемые проекты', '2 Методика и среда эксперимента',
     '3 Результаты статического анализа', '4 Внесенные дефекты Python',
     '5 Внесенные дефекты C++', '6 Динамический анализ Python',
     '7 Динамический анализ C++', '8 Автоматизированные тесты',
     '9 Сравнение методов и достоверность результатов',
-    '10 Выводы и воспроизведение', 'Список использованных источников',
-    'Приложение А Состав и контроль выполнения']
-for number, text in enumerate(contents, 3):
-    q = p(text, align=WD_ALIGN_PARAGRAPH.LEFT)
-    q.paragraph_format.line_spacing = 1
-    q.paragraph_format.first_line_indent = Mm(0)
-    q.paragraph_format.tab_stops.add_tab_stop(Mm(165), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS)
-    q.add_run('\t' + str(number))
+    'Заключение', 'Список использованных источников',
+    'Приложения']
+toc = d.add_paragraph()
+toc.paragraph_format.first_line_indent = Mm(0)
+field = OxmlElement('w:fldSimple')
+field.set(qn('w:instr'), 'TOC \\o "1-1" \\h \\z \\u')
+toc._p.append(field)
+heading('Введение')
+p('По заданию практической работы № 4 [1] исследованы два учебных приложения на Python и C++. Для каждого выполнены первичный и повторный статический и динамический анализы. Введены десять статических и шесть динамических дефектов. Все результаты получены при выполнении инструментов на данном ноутбуке.')
+p(f'Регрессионная проверка завершилась успешно: {tests} тестов, ошибок и неуспешных проверок {failures}. Наличие ожидаемых аварий в дефектных версиях проверено отдельными тестами и не считается отказом исправной программы.')
+p('Дата выполнения: 28 ноября 2026 г. Исходный код, сценарии воспроизведения и первичные журналы включены в Git-репозиторий https://github.com/Neik1l/practical-work-4-code-analysis.')
+p('Отчет оформлен по предоставленным правилам оформления письменных работ [2]. Полный перечень подтверждающих материалов приведен в Приложении А.')
 
 heading(contents[0])
 p('Цель работы состоит в практическом сравнении статического анализа исходного текста и динамического наблюдения за исполнением программы. Проверяется не только число сообщений, но и соответствие диагностики заранее известным дефектам [1].')
 p('Использованы существующие учебные проекты из папки «Тестирование_ПО/ПР4/code_analyzers_lab4»: расчет услуг студии на Python и обработка каталога оборудования на C++. Происхождение и контрольные суммы исходников приведены в docs/PROVENANCE.md.')
 p('В Python цена хранится в копейках. Модуль studio.py разбирает количество услуг, выбирает наиболее продаваемую услугу и рассчитывает заказ со скидкой. Некорректный ввод возвращает None, скидка ограничена диапазоном от 0 до 100, отрицательные цена и количество отклоняются.')
 p('В C++ используются std::vector и std::optional. Функция average_cost вычисляет среднюю стоимость, checked_sum проверяет переполнение суммы двух int, safe_price возвращает первую стоимость. Пустой каталог и переполнение корректно представляются отсутствующим значением.')
-table('Таблица 1 — Варианты исходного кода', ['Вариант', 'Python', 'C++'], [
+p('Варианты исходного кода сопоставлены в Таблице 1.1.')
+table('Таблица 1.1 — Варианты исходного кода', ['Вариант', 'Python', 'C++'], [
     ['Исходный', 'python_app/studio.py', 'cpp_app/equipment.cpp'],
     ['Статические дефекты', 'experiments/static_faults/\nstudio.py', 'experiments/static_faults/\nequipment.cpp'],
     ['Динамические дефекты', 'experiments/dynamic_faults/\nstudio.py', 'experiments/dynamic_faults/\nequipment.cpp'],
@@ -176,30 +209,34 @@ table('Таблица 1 — Варианты исходного кода', ['В�
 p('Намеренные статические и динамические изменения внесены в независимые копии; рабочие приложения остаются исправными.')
 
 heading(contents[1])
+p('В задании указаны ГОСТ 19.401-78 для текста программы и ГОСТ 34.602-2020 для технического задания [3, 4]. Параметры данного отчета заданы предоставленными правилами: А4, поля 30/10/20/20 мм, Times New Roman 14 пт, полуторный интервал, абзац 1,25 см [2].')
 p('Эксперимент выполнен в Ubuntu WSL на Windows. Точные версии сохранены в reports/raw/environment.json, зависимости Python — в requirements-lock.txt.')
 p('Ruff запущен как Windows-программа через WSL, Coverage.py — с Python-трассировщиком. Cppcheck извлечен локально в .tools.')
-table('Таблица 2 — Использованные инструменты', ['Объект', 'Статический анализ', 'Динамический анализ'], [
+p('Средства анализа и их версии приведены в Таблице 2.1.')
+table('Таблица 2.1 — Использованные инструменты', ['Объект', 'Статический анализ', 'Динамический анализ'], [
     ['Python', f"Pylint {environment['pylint']}\nRuff {environment['ruff']}\nBandit {environment['bandit']}", f"Coverage.py {environment['coverage']}\ncProfile из Python {environment['python'].split()[0]}"],
     ['C++', f"{environment['cppcheck']}\nFlawfinder {environment['flawfinder']}\nGCC 13.3.0", 'AddressSanitizer\nUndefinedBehaviorSanitizer'],
 ], [25, 82, 58])
 p('Три статических инструмента сравнивают исходный и дефектный варианты каждого проекта. Pylint контролирует соглашения Python; Ruff применяет группы правил E, F, B, S, A; Bandit ищет риски безопасности [5–7].')
 p('Для C++ использованы Cppcheck с --enable=all, Flawfinder с выводом CSV и GCC с -fanalyzer и компиляцией -c. Команды, коды выхода и диагностика сохранены в журналах.')
 p('Динамический этап включает нормальный и три проблемных сценария для каждого варианта и инструмента. Выполнено 32 запуска: по 16 на язык. Сценарии изолированы процессами с ограничением времени.')
-p('Оформление: А4, поля 30/15/20/20 мм, Times New Roman 14 пт, интервал 1,5, абзац 1,25 см, сквозная нумерация [4]. ГОСТ 19.401-78 регулирует текст программы, ГОСТ 34.602-2020 — техническое задание; правила отчета уточнены по ГОСТ 7.32-2017 [2–4].')
+
 
 heading(contents[2])
 counts = []
 for before in static[:6]:
     after = next(x for x in static if x['analyzer'] == before['analyzer'] and x['variant'] == 'faults')
     counts.append([before['language'], before['analyzer'], before['count'], after['count']])
-table('Таблица 3 — Число диагностических сообщений', ['Язык', 'Анализатор', 'До', 'После'], counts, [25, 80, 30, 30])
+p('Число сообщений до и после внесения дефектов приведено в Таблице 3.1.')
+table('Таблица 3.1 — Число диагностических сообщений', ['Язык', 'Анализатор', 'До', 'После'], counts, [25, 80, 30, 30])
 p('Сообщения подсчитаны из JSON Pylint, Ruff и Bandit, XML Cppcheck, CSV Flawfinder и строк warning/error GCC. Служебное сообщение Cppcheck checkersReport исключено. Одна ошибка может вызвать несколько сообщений, а замечание о стиле не обязательно означает отказ программы.')
-p('Исходные версии проанализированы теми же командами, что и дефектные. Предупреждения исходного варианта считаются фоновыми и не приписываются внесенным изменениям. Соответствие каждой ошибки конкретному правилу показано в таблицах 4 и 5.')
+p('Исходные версии проанализированы теми же командами, что и дефектные. Предупреждения исходного варианта считаются фоновыми и не приписываются внесенным изменениям. Соответствие каждой ошибки конкретному правилу показано в Таблицах 4.1 и 5.1.')
 p('Файлы *.data сохраняют чистый машинный вывод, а *.txt содержат команду, код выхода, stdout и stderr. Повторное исследование можно провести без ручного переписывания результатов: tools/summarize.py заново строит сводку из первичных журналов.')
 p('Для Python нет дефекта, который обязаны находить все три инструмента: Bandit ориентирован на безопасность и не проверяет затенение встроенных имен либо неиспользуемые переменные. Различие наборов правил отражает специализацию, поэтому полнота сравнивается по конкретным пяти примерам, а не по одному общему числу.')
 
 heading(contents[3])
-table('Таблица 4 — Обнаружение пяти дефектов Python', ['ID и дефект', 'Pylint', 'Ruff', 'Bandit'], matrix['python'], [78, 29, 29, 29])
+p('Обнаружение пяти внесенных дефектов Python показано в Таблице 4.1.')
+table('Таблица 4.1 — Обнаружение пяти дефектов Python', ['ID и дефект', 'Pylint', 'Ruff', 'Bandit'], matrix['python'], [78, 29, 29, 29])
 p('«Да» означает диагностику данного дефекта, «Нет» — пропуск выбранными настройками. Замечание о соседнем импорте не считается обнаружением shell=True.')
 p('S1 — неиспользуемый результат; исправление — удалить переменную либо применить результат. S2 затеняет list; следует выбрать предметное имя. S3 использует общий список по умолчанию; исправление — принимать None и создавать новый список внутри вызова.')
 p('Pylint обнаружил 2 из 5 дефектов, Ruff — 5 из 5, Bandit — 2 из 5. Pylint пропустил unused_calculation: префикс unused_ попадает в стандартный шаблон игнорируемых имен. Общего для всех трех инструментов обнаруженного дефекта Python нет.')
@@ -208,17 +245,19 @@ p('S5 использует shell=True с постоянной командой. 
 p('Идентификаторы правил и строки находятся в reports/raw/static/faults_python_*.data. Статическая копия не исполняется.')
 
 heading(contents[4])
-table('Таблица 5 — Обнаружение пяти дефектов C++', ['ID и дефект', 'Cppcheck', 'Flawfinder', 'GCC'], matrix['cpp'], [78, 29, 29, 29])
+p('Обнаружение пяти внесенных дефектов C++ показано в Таблице 5.1.')
+table('Таблица 5.1 — Обнаружение пяти дефектов C++', ['ID и дефект', 'Cppcheck', 'Flawfinder', 'GCC'], matrix['cpp'], [78, 29, 29, 29])
 p('S1 — неиспользуемая unused_counter; ее следует удалить. S2 — невыполнимое условие discount < 0 && discount > 100; при проверке выхода за диапазон требуется оператор ||.')
 p('S3 копирует длинную строку в char[4], создавая переполнение буфера. Исправление — std::string или проверка емкости. S4 выделяет new int[16] без освобождения; предпочтительны std::vector или std::unique_ptr.')
 p('S5 разыменовывает nullptr. Необходимо обеспечить существование объекта и явно обработать его отсутствие. Ошибки памяти S3–S5 серьезнее замечаний о стиле.')
-p('Flawfinder ищет опасные функции по базе шаблонов. Он не анализирует пути исполнения и может пропустить утечку либо nullptr. Отсутствие сообщения не доказывает безопасность [12].')
+p('Flawfinder ищет опасные функции по базе шаблонов. Он не анализирует пути исполнения и может пропустить утечку либо nullptr. Отсутствие сообщения не доказывает безопасность [8].')
 p('Сводка GCC включает предупреждения компилятора и -fanalyzer. В частности, -Wunused-variable относится к контролю использования переменных.')
 p('Cppcheck обнаружил 5 из 5 дефектов, Flawfinder — 1 из 5, GCC — 3 из 5. Все три инструмента выявили S3. Только Cppcheck сообщил о невыполнимом условии S2 и утечке S4. Предупреждение GCC о possible-null-dereference на переменной leak не считается обнаружением утечки.')
 
 heading(contents[5])
-p('Для Python применены Coverage.py и cProfile. Coverage.py измеряет выполненные строки и ветви, cProfile — число вызовов и время функций. Исключение сообщает интерпретатор Python в stderr; эти инструменты не заменяют самостоятельный детектор утечек или санитар памяти [8, 9].')
-table('Таблица 6 — Сценарии Python и наблюдаемый результат', ['Сценарий', 'Исходная версия', 'После внесения ошибки'], [
+p('Для Python применены Coverage.py и cProfile. Coverage.py измеряет выполненные строки и ветви, cProfile — число вызовов и время функций. Исключение сообщает интерпретатор Python в stderr; эти инструменты не заменяют самостоятельный детектор утечек или санитар памяти [9, 10].')
+p('Входные сценарии Python и результаты приведены в Таблице 6.1.')
+table('Таблица 6.1 — Сценарии Python и наблюдаемый результат', ['Сценарий', 'Исходная версия', 'После внесения ошибки'], [
     ['normal', 'Стоимость 1800 коп.', 'Стоимость 1800 коп.'],
     ['invalid D1', 'None для строки two', 'ValueError при повторном int'],
     ['empty D2', 'None для пустого списка', 'ValueError при max([])'],
@@ -230,8 +269,9 @@ p('Все три исключения воспроизведены под каж
 p('Покрытие сценариев и профили сохранены отдельно от регрессионного покрытия. Профиль короткого процесса включает загрузку интерпретатора и импорт модулей; на его основе нельзя делать вывод о масштабируемости приложения или об устойчивой деградации производительности.')
 
 heading(contents[6])
-p('C++ собран отдельно с AddressSanitizer и UndefinedBehaviorSanitizer при -O0 -g -fno-omit-frame-pointer. Включен немедленный останов при диагностике. Сборки разделены, чтобы различать назначение санитаров и фиксировать их пропуски [10, 11].')
-table('Таблица 7 — Результаты санитаров C++', ['Сценарий', 'ASan до / после', 'UBSan до / после'], [
+p('C++ собран отдельно с AddressSanitizer и UndefinedBehaviorSanitizer при -O0 -g -fno-omit-frame-pointer. Включен немедленный останов при диагностике. Сборки разделены, чтобы различать назначение санитаров и фиксировать их пропуски [11, 12].')
+p('Результаты двух санитаров сопоставлены в Таблице 7.1.')
+table('Таблица 7.1 — Результаты санитаров C++', ['Сценарий', 'ASan до / после', 'UBSan до / после'], [
     ['normal', 'Нет / Нет', 'Нет / Нет'],
     ['empty D1', 'Нет / heap-buffer-overflow', 'Нет / Нет'],
     ['overflow D2', 'Нет / Нет', 'Нет / signed integer overflow'],
@@ -243,7 +283,8 @@ p('Сценарий, который не распознан выбранным �
 p('Результаты относятся к выполненным входам. Статическая утечка не исполнялась; отсутствие утечек не доказано. Ограничения — накладные расходы и подготовка сценариев.')
 
 heading(contents[7])
-table('Таблица 8 — Состав автоматизированных проверок', ['Файл', 'Проверяемое поведение'], [
+p('Перечень автоматизированных проверок приведен в Таблице 8.1.')
+table('Таблица 8.1 — Состав автоматизированных проверок', ['Файл', 'Проверяемое поведение'], [
     ['test_studio.py', 'Цена, скидка 10 и 100 %, пустой заказ, выбор услуги, неверный и граничный ввод, отрицательные значения, неизвестный сценарий'],
     ['test_cpp.py', 'Четыре CLI-сценария, код 2 для неизвестного сценария, десять утверждений о функциях и границах INT_MIN/INT_MAX'],
     ['test_experiments.py', 'Шесть исключений Python, три диагноза санитаров, выполнение всех 12 статических анализов и 16 успешных исходных динамических запусков'],
@@ -268,47 +309,82 @@ p('Цель эксперимента достигнута: для двух яз�
 p('Для небольшого Python-проекта целесообразно совместно использовать Ruff для быстрых проверок, Pylint для расширенной диагностики и Bandit для шаблонов безопасности. Проверки граничных входов следует выполнять тестами; Coverage.py помогает оценивать, какие ветви они затрагивают, а cProfile полезен при поиске затратных функций.')
 p('Для C++ проверки Cppcheck, Flawfinder и GCC полезны до сборки релиза. Санитарные сборки ASan и UBSan следует запускать на регрессионных и граничных наборах входов. Их назначение различается, поэтому взаимная замена снижает полноту контроля.')
 p('В CI можно выполнять статический этап и регрессионные тесты для каждого изменения. Санитарные сборки допускается вынести в отдельную задачу. Число новых сообщений нужно сравнивать с исходным уровнем, а исключения и новые высокорисковые предупреждения должны требовать разбора.')
-p('Полное воспроизведение из Ubuntu WSL после перехода в каталог repository:')
-for text in ['python3 -m venv .venv', 'source .venv/bin/activate', 'python -m pip install -r requirements-lock.txt', 'bash tools/run_all.sh']:
-    mono(text)
+p('Полное воспроизведение из Ubuntu WSL после перехода в каталог repository выполняется командами из Листинга А.1 (Приложение А).')
 p('Компиляторы и Cppcheck устанавливаются командой sudo apt install g++ cppcheck python3-venv. В Windows предусмотрены Запустить_все.cmd и Проверить_репозиторий.cmd в корневой папке работы. Рабочее дерево Git после окончательного коммита должно быть чистым.')
 
 heading(contents[10])
 sources = [
     '1. Практическая работа № 4. Анализаторы кода: методические указания. Предоставленный PDF, 6 с.',
-    '2. ГОСТ 19.401-78. Единая система программной документации. Текст программы. Требования к содержанию и оформлению. URL: https://protect.gost.ru/gost/details/e71e0951-ee1a-441f-b0c0-be3f3681c2f0',
-    '3. ГОСТ 34.602-2020. Информационные технологии. Техническое задание на создание автоматизированной системы. URL: https://protect.gost.ru/gost/details/5876f733-ee91-431a-8cb6-9e02ea2436ac',
-    '4. ГОСТ 7.32-2017. Отчет о научно-исследовательской работе. Структура и правила оформления. URL: https://www.almazovcentre.ru/wp-content/uploads/gost_7.32-2017.pdf',
+    '2. Правила оформления курсовой работы (проекта), ВКР и письменных работ бакалавра/магистра. Предоставленный документ. Разделы 1–10.',
+    '3. ГОСТ 19.401-78. Единая система программной документации. Текст программы. Требования к содержанию и оформлению.',
+    '4. ГОСТ 34.602-2020. Информационные технологии. Техническое задание на создание автоматизированной системы.',
     '5. Pylint. Документация. URL: https://pylint.readthedocs.io/',
     '6. Ruff. Документация. URL: https://docs.astral.sh/ruff/',
     '7. Bandit. Документация. URL: https://bandit.readthedocs.io/',
-    '8. Coverage.py. Документация. URL: https://coverage.readthedocs.io/',
-    '9. Python 3.12. The Python Profilers. URL: https://docs.python.org/3.12/library/profile.html',
-    '10. Clang. AddressSanitizer. URL: https://clang.llvm.org/docs/AddressSanitizer.html',
-    '11. Clang. UndefinedBehaviorSanitizer. URL: https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html',
+    '8. Flawfinder. Документация. URL: https://dwheeler.com/flawfinder/',
+    '9. Coverage.py. Документация. URL: https://coverage.readthedocs.io/',
+    '10. Python 3.12. The Python Profilers. URL: https://docs.python.org/3.12/library/profile.html',
+    '11. Clang. AddressSanitizer. URL: https://clang.llvm.org/docs/AddressSanitizer.html',
+    '12. Clang. UndefinedBehaviorSanitizer. URL: https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html',
 ]
-sources.append('12. Flawfinder. Документация. URL: https://dwheeler.com/flawfinder/')
 for text in sources:
     para = p(text + (' (дата обращения: 28.11.2026).' if 'URL:' in text else ''))
-    para.paragraph_format.line_spacing = 1
-    para.paragraph_format.space_after = Pt(6)
-    for r in para.runs:
-        r.font.size = Pt(12)
+    para.paragraph_format.line_spacing = 1.5
+    para.paragraph_format.space_after = Pt(0)
 
 heading(contents[11])
+p('Приложение А — Состав и контроль выполнения.')
+p('Приложение содержит сопоставление каждого требования задания с файлами репозитория. Материалы представлены в электронном виде и доступны по ссылке https://github.com/Neik1l/practical-work-4-code-analysis.')
+p('Исходные проекты находятся в каталогах python_app и cpp_app. Намеренные дефекты сохранены отдельно в experiments/static_faults и experiments/dynamic_faults. Такое размещение позволяет сравнивать исправную и измененную версии без восстановления удаленных файлов.')
+p('Каталог tests содержит проверки функций, интерфейсов командной строки и ожидаемых отказов. Перечень сценариев и критерии успешного завершения приведены в docs/TEST_CASES.md.')
+p('Каталог reports/raw содержит первичные протоколы. Подкаталоги static и dynamic включают результаты анализаторов; tests.xml и test_coverage.json подтверждают выполнение регрессионных проверок и измерение покрытия.')
+p('Сценарии в tools обеспечивают повторение эксперимента, построение сводки и отчета. README.md описывает установку зависимостей, порядок запуска и просмотр результатов.')
+appendix = d.add_paragraph('Приложение А', style='Heading 3')
+appendix.alignment = WD_ALIGN_PARAGRAPH.CENTER
+appendix.paragraph_format.first_line_indent = Mm(0)
+appendix.paragraph_format.space_before = Pt(0)
+appendix.paragraph_format.page_break_before = True
+q = p('Состав и контроль выполнения', align=WD_ALIGN_PARAGRAPH.CENTER)
+q.paragraph_format.first_line_indent = Mm(0)
 p('Программные материалы приложены в электронном виде. Полные исходные тексты обеих версий находятся в Git-репозитории; первичные журналы и агрегаты включены в коммиты вместе со сценариями запуска.')
+p('Требования задания и подтверждающие материалы сопоставлены в Таблице А.1.')
 table('Таблица А.1 — Проверка требований задания', ['Требование', 'Материалы'], [
     ['Два разных языка', 'python_app и cpp_app'],
     ['Три статических инструмента на язык', '12 записей static/summary.json'],
-    ['Пять статических ошибок на проект', 'experiments/static_faults и таблицы 4–5'],
+    ['Пять статических ошибок на проект', 'experiments/static_faults и Таблицы 4.1, 5.1'],
     ['Два динамических инструмента на язык', '32 записи dynamic/summary.json'],
-    ['Три ошибки исполнения на проект', 'experiments/dynamic_faults и таблицы 6–7'],
+    ['Три ошибки исполнения на проект', 'experiments/dynamic_faults и Таблицы 6.1, 7.1'],
     ['Повторный анализ и сравнение', 'reports/RESULTS.md и главы 3–9'],
     ['Тесты', 'tests и reports/raw/tests.xml'],
     ['История Git', 'Последовательные коммиты исходной версии, дефектов, тестов, логов и отчета'],
 ], [68, 97])
-p('Файл docs/TEST_CASES.md содержит перечень тестов и ожидаемые результаты. docs/PROVENANCE.md описывает происхождение исходников. docs/TECHNICAL_REQUIREMENTS.md фиксирует назначение, входные данные и критерии приемки учебных приложений.')
-p('Для проверки истории выполните git log --oneline, для проверки отсутствия незакоммиченных изменений — git status --short. Подробный порядок работы находится в README.md. Оригинальная методичка включена в docs/assignment.pdf.')
+p('Сценарии тестирования описаны в docs/TEST_CASES.md, происхождение кода — в docs/PROVENANCE.md, требования — в docs/TECHNICAL_REQUIREMENTS.md.')
+p('Команды подготовки и запуска приведены в Листинге А.1. Оригинальная методичка включена в docs/assignment.pdf.')
+cap = p('Листинг А.1 — Подготовка и запуск проверок в Ubuntu WSL')
+cap.paragraph_format.first_line_indent = Mm(0)
+cap.paragraph_format.line_spacing = 1
+cap.paragraph_format.space_before = Pt(6)
+cap.paragraph_format.keep_with_next = True
+for run in cap.runs:
+    run.font.size = Pt(12)
+    run.italic = True
+code = d.add_table(rows=1, cols=1)
+code.alignment = WD_TABLE_ALIGNMENT.CENTER
+code.cell(0, 0).text = 'python3 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements-lock.txt\nbash tools/run_all.sh'
+borders = OxmlElement('w:tblBorders')
+for edge in ('top', 'left', 'bottom', 'right'):
+    border = OxmlElement('w:' + edge)
+    border.set(qn('w:val'), 'single')
+    border.set(qn('w:sz'), '4')
+    borders.append(border)
+code._tbl.tblPr.append(borders)
+for para in code.cell(0, 0).paragraphs:
+    para.paragraph_format.first_line_indent = Mm(0)
+    para.paragraph_format.line_spacing = 1
+    para.paragraph_format.space_after = Pt(0)
+    for run in para.runs:
+        run.font.name = 'Courier New'
+        run.font.size = Pt(10)
 
 d.core_properties.title = 'Анализаторы кода Практическая работа 4'
 d.core_properties.subject = 'Статический и динамический анализ Python и C++'
