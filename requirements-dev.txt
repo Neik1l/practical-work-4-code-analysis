@@ -1,0 +1,5 @@
+pytest>=8,<10
+coverage>=7,<9
+pylint>=3,<5
+ruff>=0.7,<1
+bandit>=1.7,<2
