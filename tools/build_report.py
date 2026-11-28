@@ -209,6 +209,48 @@ def mono(text):
     return para
 
 
+def listing(caption, commands):
+    cap = p(caption)
+    cap.paragraph_format.first_line_indent = Mm(0)
+    cap.paragraph_format.line_spacing = 1
+    cap.paragraph_format.keep_with_next = True
+    cap.paragraph_format.space_before = Pt(6)
+    for run in cap.runs:
+        run.font.size = Pt(12)
+        run.italic = True
+    block = d.add_table(rows=1, cols=1)
+    full_width_table(block, [1])
+    block.cell(0, 0).text = commands
+    for para in block.cell(0, 0).paragraphs:
+        para.paragraph_format.first_line_indent = Mm(0)
+        para.paragraph_format.line_spacing = 1
+        para.paragraph_format.space_after = Pt(0)
+        for run in para.runs:
+            run.font.name = 'Courier New'
+            run.font.size = Pt(10)
+
+
+def figure(filename, caption):
+    image_para = d.add_paragraph()
+    image_para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    fmt = image_para.paragraph_format
+    fmt.first_line_indent = Mm(0)
+    fmt.line_spacing = 1
+    fmt.space_before, fmt.space_after = Pt(6), Pt(3)
+    fmt.keep_with_next = True
+    image_para.add_run().add_picture(str(REPORTS / 'screenshots' / filename), width=Mm(170))
+    cap = d.add_paragraph(caption, style='Caption')
+    cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cap.paragraph_format.first_line_indent = Mm(0)
+    cap.paragraph_format.line_spacing = 1
+    cap.paragraph_format.space_after = Pt(6)
+    for run in cap.runs:
+        run.font.name = 'Times New Roman'
+        run.font.size = Pt(12)
+        run.bold = True
+        run.italic = False
+
+
 # The intentionally blank first page is reserved for the student's cover sheet.
 d.add_page_break()
 d.add_paragraph('СОДЕРЖАНИЕ', style='TOC Heading')
@@ -340,12 +382,44 @@ p('Пропуски определены по известным дефекта�
 p('Успех normal необходим как контроль, но основную ценность дали граничные входы empty, invalid, discount и overflow. Даже полное покрытие строк не проверяет все сочетания значений.')
 p('Фоновые сообщения, пропуски и подтвержденные отказы рассмотрены раздельно. Выводы основаны на сопоставлении кода с журналом, а не на общем числе предупреждений.')
 
+heading('10 Порядок запуска')
+p('На данном ноутбуке подготовлены Ubuntu WSL, компилятор C++ и виртуальная среда Python. Запуск выполняется из папки «Практическая_работа_4_Анализаторы_кода» на рабочем столе в следующем порядке.')
+p('1. Открыть Показать_программы.cmd. Сценарий запускает четыре случая исходного Python-приложения, компилирует C++ и выполняет четыре случая исходного C++-приложения. Ожидаемые результаты normal: 1800 коп. для Python и 3000 для C++.')
+p('2. После завершения демонстрации открыть Запустить_все.cmd. Последовательно выполняются определение среды, 12 статических анализов, 32 динамических запуска, тесты pytest, измерение покрытия и формирование сводки.')
+p('3. Дождаться строки «37 passed» и сообщения «Exit code: 0». Ожидаемые аварии намеренно дефектных версий учитываются отдельными проверками. Результаты приложений сохранены в reports/raw/demo_apps.txt, тестов — в reports/raw/tests.txt, сводка — в reports/RESULTS.md.')
+p('Отдельные команды для терминала Ubuntu WSL из каталога repository приведены в Листинге 10.1. Первый блок показывает исправные приложения; последняя команда повторяет полный эксперимент.')
+listing('Листинг 10.1 — Команды запуска из каталога repository',
+        'source .venv/bin/activate\n'
+        'python -m python_app.cli --case normal\n'
+        'mkdir -p build\n'
+        'g++ -std=c++17 cpp_app/equipment.cpp -o build/equipment\n'
+        './build/equipment --case normal\n'
+        'bash tools/run_all.sh')
+p('Для других входов Python параметр --case принимает empty, invalid или discount; C++ — empty, overflow или dangling. Подготовка среды на другой машине приведена в Приложении А.')
+
+heading('11 Скриншоты выполнения')
+p('Снимки сделаны при просмотре реальных журналов в Visual Studio Code. Исходные файлы журналов и неизмененные PNG включены в репозиторий. Результаты сценариев Python и C++ показаны на Рисунках 11.1 и 11.2.')
+figure('01-python.png', 'Рисунок 11.1 — Запуск исходного приложения Python')
+figure('02-cpp.png', 'Рисунок 11.2 — Компиляция и запуск исходного приложения C++')
+
+q = p('Результат регрессионной проверки показан на Рисунке 11.3: все 37 тестов пройдены. Сравнение числа статических сообщений приведено на Рисунке 11.4.')
+q.paragraph_format.page_break_before = True
+figure('03-tests.png', 'Рисунок 11.3 — Успешное выполнение 37 тестов pytest')
+figure('04-static.png', 'Рисунок 11.4 — Сравнение статического анализа до и после изменений')
+p('Полный протокол тестов находится в reports/raw/tests.txt. Данные статического анализа сохранены в reports/raw/static; сводная таблица формируется автоматически из измеренных результатов.')
+
+q = p('Сообщение AddressSanitizer на Рисунке 11.5 подтверждает выход за границы выделенной памяти в дефектном C++-приложении при сценарии empty.')
+q.paragraph_format.page_break_before = True
+figure('05-asan.png', 'Рисунок 11.5 — Диагностика heap-buffer-overflow средствами ASan')
+p('На снимке видны код завершения 1, тип ошибки heap-buffer-overflow, операция чтения четырех байтов и начало стека вызовов. Полная трассировка сохранена в reports/raw/dynamic/cpp_faults_ASan/empty.txt.')
+p('В исходной версии тот же сценарий обрабатывает пустой каталог и возвращает empty=none. Дефектная версия обращается к элементу за границей массива. Сопоставление исходного и измененного поведения позволяет связать диагностику с внесенным дефектом.')
+
 heading(contents[9])
 p('Цель эксперимента достигнута: для двух языков выполнены по три статических и по два динамических анализа до и после изменений. Пять статических и три динамических дефекта каждого проекта сохранены в отдельных версиях. Все шесть ошибок времени исполнения воспроизведены соответствующими сценариями.')
 p('Для небольшого Python-проекта целесообразно совместно использовать Ruff для быстрых проверок, Pylint для расширенной диагностики и Bandit для шаблонов безопасности. Проверки граничных входов следует выполнять тестами; Coverage.py помогает оценивать, какие ветви они затрагивают, а cProfile полезен при поиске затратных функций.')
 p('Для C++ проверки Cppcheck, Flawfinder и GCC полезны до сборки релиза. Санитарные сборки ASan и UBSan следует запускать на регрессионных и граничных наборах входов. Их назначение различается, поэтому взаимная замена снижает полноту контроля.')
 p('В CI можно выполнять статический этап и регрессионные тесты для каждого изменения. Санитарные сборки допускается вынести в отдельную задачу. Число новых сообщений нужно сравнивать с исходным уровнем, а исключения и новые высокорисковые предупреждения должны требовать разбора.')
-p('Полное воспроизведение из Ubuntu WSL после перехода в каталог repository выполняется командами из Листинга А.1 (Приложение А).')
+p('Порядок демонстрации приложений и полного повторения эксперимента приведен в разделе 10. Результаты зафиксированы на Рисунках 11.1–11.5. Первичная подготовка среды на другой машине приведена в Листинге А.1 (Приложение А).')
 p('Компиляторы и Cppcheck устанавливаются командой sudo apt install g++ cppcheck python3-venv. В Windows предусмотрены Запустить_все.cmd и Проверить_репозиторий.cmd в корневой папке работы. Рабочее дерево Git после окончательного коммита должно быть чистым.')
 
 heading(contents[10])
@@ -396,7 +470,7 @@ table('Таблица А.1 — Проверка требований задан�
 ], [68, 97])
 p('Сценарии тестирования описаны в docs/TEST_CASES.md, происхождение кода — в docs/PROVENANCE.md, требования — в docs/TECHNICAL_REQUIREMENTS.md.')
 p('Команды подготовки и запуска приведены в Листинге А.1. Оригинальная методичка включена в docs/assignment.pdf.')
-cap = p('Листинг А.1 — Подготовка и запуск проверок в Ubuntu WSL')
+cap = p('Листинг А.1 — Первичная подготовка среды на другой машине')
 cap.paragraph_format.first_line_indent = Mm(0)
 cap.paragraph_format.line_spacing = 1
 cap.paragraph_format.space_before = Pt(6)

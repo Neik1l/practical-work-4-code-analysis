@@ -1,0 +1,20 @@
+PYTHON — исходная версия
+$ python -m python_app.cli --case normal
+normal=1800 коп.
+$ python -m python_app.cli --case empty
+empty=None
+$ python -m python_app.cli --case invalid
+invalid=None
+$ python -m python_app.cli --case discount
+discount=0 коп.
+
+C++ — исходная версия
+$ g++ -std=c++17 cpp_app/equipment.cpp -o build/equipment
+$ ./build/equipment --case normal
+normal=3000
+$ ./build/equipment --case empty
+empty=none
+$ ./build/equipment --case overflow
+overflow=none
+$ ./build/equipment --case dangling
+dangling=2500

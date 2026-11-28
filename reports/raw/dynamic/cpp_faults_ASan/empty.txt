@@ -4,21 +4,21 @@ STDOUT:
 
 STDERR:
 =================================================================
-==489==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x50200000001c at pc 0x000000402808 bp 0x7ffd2c0a12c0 sp 0x7ffd2c0a12b0
+==525==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x50200000001c at pc 0x000000402808 bp 0x7ffed9cf0ae0 sp 0x7ffed9cf0ad0
 READ of size 4 at 0x50200000001c thread T0
     #0 0x402807 in average_cost(std::vector<int, std::allocator<int> > const&) /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:12
     #1 0x403815 in main /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:50
-    #2 0x7b8bd1c2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
-    #3 0x7b8bd1c2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #2 0x7a3aa082a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #3 0x7a3aa082a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
     #4 0x4025d4 in _start (/mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_address+0x4025d4) (BuildId: f61cf3595c08c6e4bcd1232d7718cb3c035088f6)
 
 0x50200000001c is located 8 bytes after 4-byte region [0x502000000010,0x502000000014)
 allocated by thread T0 here:
-    #0 0x7b8bd24fe6c8 in operator new[](unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:98
+    #0 0x7a3aa10fe6c8 in operator new[](unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:98
     #1 0x40277e in average_cost(std::vector<int, std::allocator<int> > const&) /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:11
     #2 0x403815 in main /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:50
-    #3 0x7b8bd1c2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
-    #4 0x7b8bd1c2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #3 0x7a3aa082a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #4 0x7a3aa082a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
     #5 0x4025d4 in _start (/mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_address+0x4025d4) (BuildId: f61cf3595c08c6e4bcd1232d7718cb3c035088f6)
 
 SUMMARY: AddressSanitizer: heap-buffer-overflow /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:12 in average_cost(std::vector<int, std::allocator<int> > const&)
@@ -53,4 +53,4 @@ Shadow byte legend (one shadow byte represents 8 application bytes):
   ASan internal:           fe
   Left alloca redzone:     ca
   Right alloca redzone:    cb
-==489==ABORTING
+==525==ABORTING

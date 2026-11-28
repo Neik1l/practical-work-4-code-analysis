@@ -3,7 +3,7 @@ exit=1
 STDOUT:
 {
   "errors": [],
-  "generated_at": "2026-11-28T06:54:38Z",
+  "generated_at": "2026-11-28T07:34:05Z",
   "metrics": {
     "./experiments/static_faults/studio.py": {
       "CONFIDENCE.HIGH": 3,

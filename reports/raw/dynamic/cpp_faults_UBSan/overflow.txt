@@ -6,7 +6,7 @@ STDERR:
 /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:29:37: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
     #0 0x40298d in checked_sum(int, int) /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:29
     #1 0x403135 in main /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:53
-    #2 0x7b6a5ea2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
-    #3 0x7b6a5ea2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #2 0x7e4a29e2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #3 0x7e4a29e2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
     #4 0x4024f4 in _start (/mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_undefined+0x4024f4) (BuildId: 3b629342b601ac1af6b5070e38355fa6ece946f8)
 

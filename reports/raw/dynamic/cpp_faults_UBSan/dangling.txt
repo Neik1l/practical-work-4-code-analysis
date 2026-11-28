@@ -1,6 +1,6 @@
 $ /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_undefined --case dangling
 exit=0
 STDOUT:
-dangling=79580
+dangling=16776
 
 STDERR:

@@ -9,7 +9,7 @@
       "--output-format=json",
       "python_app/studio.py"
     ],
-    "elapsed_seconds": 11.2528,
+    "elapsed_seconds": 9.8057,
     "variant": "baseline",
     "language": "python",
     "analyzer": "pylint",
@@ -26,7 +26,7 @@
       "--select=E,F,B,S,A",
       "python_app/studio.py"
     ],
-    "elapsed_seconds": 0.1212,
+    "elapsed_seconds": 0.1047,
     "variant": "baseline",
     "language": "python",
     "analyzer": "ruff",
@@ -43,7 +43,7 @@
       "-q",
       "python_app/studio.py"
     ],
-    "elapsed_seconds": 4.9308,
+    "elapsed_seconds": 3.5935,
     "variant": "baseline",
     "language": "python",
     "analyzer": "bandit",
@@ -61,7 +61,7 @@
       "--suppress=missingIncludeSystem",
       "cpp_app/equipment.cpp"
     ],
-    "elapsed_seconds": 0.2076,
+    "elapsed_seconds": 0.1374,
     "variant": "baseline",
     "language": "cpp",
     "analyzer": "cppcheck",
@@ -78,7 +78,7 @@
       "--dataonly",
       "cpp_app/equipment.cpp"
     ],
-    "elapsed_seconds": 0.3307,
+    "elapsed_seconds": 0.266,
     "variant": "baseline",
     "language": "cpp",
     "analyzer": "flawfinder",
@@ -100,7 +100,7 @@
       "/dev/null",
       "cpp_app/equipment.cpp"
     ],
-    "elapsed_seconds": 0.8663,
+    "elapsed_seconds": 1.0463,
     "variant": "baseline",
     "language": "cpp",
     "analyzer": "gcc-analyzer",
@@ -116,7 +116,7 @@
       "--output-format=json",
       "experiments/static_faults/studio.py"
     ],
-    "elapsed_seconds": 13.1254,
+    "elapsed_seconds": 10.5358,
     "variant": "faults",
     "language": "python",
     "analyzer": "pylint",
@@ -133,7 +133,7 @@
       "--select=E,F,B,S,A",
       "experiments/static_faults/studio.py"
     ],
-    "elapsed_seconds": 0.1338,
+    "elapsed_seconds": 0.1154,
     "variant": "faults",
     "language": "python",
     "analyzer": "ruff",
@@ -150,7 +150,7 @@
       "-q",
       "experiments/static_faults/studio.py"
     ],
-    "elapsed_seconds": 5.6673,
+    "elapsed_seconds": 4.1236,
     "variant": "faults",
     "language": "python",
     "analyzer": "bandit",
@@ -168,7 +168,7 @@
       "--suppress=missingIncludeSystem",
       "experiments/static_faults/equipment.cpp"
     ],
-    "elapsed_seconds": 0.2094,
+    "elapsed_seconds": 0.1557,
     "variant": "faults",
     "language": "cpp",
     "analyzer": "cppcheck",
@@ -185,7 +185,7 @@
       "--dataonly",
       "experiments/static_faults/equipment.cpp"
     ],
-    "elapsed_seconds": 0.3287,
+    "elapsed_seconds": 0.2346,
     "variant": "faults",
     "language": "cpp",
     "analyzer": "flawfinder",
@@ -207,7 +207,7 @@
       "/dev/null",
       "experiments/static_faults/equipment.cpp"
     ],
-    "elapsed_seconds": 0.9413,
+    "elapsed_seconds": 1.1496,
     "variant": "faults",
     "language": "cpp",
     "analyzer": "gcc-analyzer",

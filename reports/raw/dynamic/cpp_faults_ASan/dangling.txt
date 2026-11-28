@@ -4,29 +4,29 @@ STDOUT:
 
 STDERR:
 =================================================================
-==492==ERROR: AddressSanitizer: heap-use-after-free on address 0x502000000030 at pc 0x00000040307c bp 0x7ffc012d2a40 sp 0x7ffc012d2a30
+==528==ERROR: AddressSanitizer: heap-use-after-free on address 0x502000000030 at pc 0x00000040307c bp 0x7ffcd15ef260 sp 0x7ffcd15ef250
 READ of size 4 at 0x502000000030 thread T0
     #0 0x40307b in safe_price() /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:40
     #1 0x4039cf in main /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:56
-    #2 0x708a36e2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
-    #3 0x708a36e2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #2 0x77c7d082a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #3 0x77c7d082a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
     #4 0x4025d4 in _start (/mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_address+0x4025d4) (BuildId: f61cf3595c08c6e4bcd1232d7718cb3c035088f6)
 
 0x502000000030 is located 0 bytes inside of 4-byte region [0x502000000030,0x502000000034)
 freed by thread T0 here:
-    #0 0x708a376ff5e8 in operator delete(void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:164
+    #0 0x77c7d10ff5e8 in operator delete(void*, unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:164
     #1 0x403041 in safe_price() /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:39
     #2 0x4039cf in main /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:56
-    #3 0x708a36e2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
-    #4 0x708a36e2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #3 0x77c7d082a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #4 0x77c7d082a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
     #5 0x4025d4 in _start (/mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_address+0x4025d4) (BuildId: f61cf3595c08c6e4bcd1232d7718cb3c035088f6)
 
 previously allocated by thread T0 here:
-    #0 0x708a376fe548 in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:95
+    #0 0x77c7d10fe548 in operator new(unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:95
     #1 0x402f9c in safe_price() /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:38
     #2 0x4039cf in main /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:56
-    #3 0x708a36e2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
-    #4 0x708a36e2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #3 0x77c7d082a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #4 0x77c7d082a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
     #5 0x4025d4 in _start (/mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_address+0x4025d4) (BuildId: f61cf3595c08c6e4bcd1232d7718cb3c035088f6)
 
 SUMMARY: AddressSanitizer: heap-use-after-free /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:40 in safe_price()
@@ -61,4 +61,4 @@ Shadow byte legend (one shadow byte represents 8 application bytes):
   ASan internal:           fe
   Left alloca redzone:     ca
   Right alloca redzone:    cb
-==492==ABORTING
+==528==ABORTING

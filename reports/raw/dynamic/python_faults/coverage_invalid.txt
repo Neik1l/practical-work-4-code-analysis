@@ -4,7 +4,7 @@ STDOUT:
 
 STDERR:
 Traceback (most recent call last):
-  File "/tmp/lab4_py_hz8o7xoa/python_app/studio.py", line 19, in parse_quantity
+  File "/tmp/lab4_py_h8lu4cx9/python_app/studio.py", line 19, in parse_quantity
     parsed = int(raw)
              ^^^^^^^^
 ValueError: invalid literal for int() with base 10: 'two'
@@ -12,15 +12,15 @@ ValueError: invalid literal for int() with base 10: 'two'
 During handling of the above exception, another exception occurred:
 
 Traceback (most recent call last):
-  File "/tmp/lab4_py_hz8o7xoa/python_app/cli.py", line 32, in <module>
+  File "/tmp/lab4_py_h8lu4cx9/python_app/cli.py", line 32, in <module>
     main()
-  File "/tmp/lab4_py_hz8o7xoa/python_app/cli.py", line 28, in main
+  File "/tmp/lab4_py_h8lu4cx9/python_app/cli.py", line 28, in main
     print(run_case(args.case))
           ^^^^^^^^^^^^^^^^^^^
-  File "/tmp/lab4_py_hz8o7xoa/python_app/cli.py", line 16, in run_case
+  File "/tmp/lab4_py_h8lu4cx9/python_app/cli.py", line 16, in run_case
     return f"invalid={parse_quantity('two')}"
                       ^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/lab4_py_hz8o7xoa/python_app/studio.py", line 21, in parse_quantity
+  File "/tmp/lab4_py_h8lu4cx9/python_app/studio.py", line 21, in parse_quantity
     return int(raw)  # D1: repeat failing conversion
            ^^^^^^^^
 ValueError: invalid literal for int() with base 10: 'two'

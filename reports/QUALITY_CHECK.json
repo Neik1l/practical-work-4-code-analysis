@@ -1,5 +1,5 @@
 {
-  "pages": 16,
+  "pages": 20,
   "first_page_blank": true,
   "toc_pages_verified": true,
   "format": {
@@ -25,10 +25,15 @@
   "table_fill": "white",
   "table_borders": "black",
   "numeric_citations_in_text": 0,
-  "figure_captions_present": 0,
-  "visual_review": "All 16 final pages inspected after native Word export and PNG rendering",
+  "figure_captions_present": 5,
+  "screenshot_pages": [
+    14,
+    15,
+    16
+  ],
+  "visual_review": "All 20 final pages inspected after native Word export and PNG rendering",
   "report_sha256": {
-    "Отчет_ПР4.docx": "8ca4cc737bdf4ee306a66ec2c318e1dffe69a0742b016dd71182c35ebc2aae7e",
-    "Отчет_ПР4.pdf": "481d920ec52a5f9a7ba0840e61e928c8de4e8620e08ff1096e0ab2cbee18f987"
+    "Отчет_ПР4.docx": "c43bcb3a1fd59c881457aaf7dcece0940e6d4bb8a53e73e6df41d4864e6698d9",
+    "Отчет_ПР4.pdf": "8cdd3e6f727007a5a8047fc8df149ba87ea6eea3c77b08df0191340b3a56edf6"
   }
 }

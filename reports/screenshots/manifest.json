@@ -1,0 +1,46 @@
+{
+  "capture_method": "Native Visual Studio Code window captured with Computer Use getScreenshot",
+  "image_processing": "Original screenshot bytes saved directly; no cropping or content editing",
+  "entries": [
+    {
+      "file": "01-python.png",
+      "source": "reports/raw/demo_apps.txt",
+      "description": "Python scenarios, lines 1–9",
+      "capture_saved_utc": "2026-11-28T07:39:27.703357+00:00",
+      "image_sha256": "3369290414c7b743021ddedbc7d3d486ba38e69dc803859d39364ea322cb36e4",
+      "source_sha256": "806190125c8762b8a5aeb1eda96d9bf01c75a82632f0690793fa62dafec012e5"
+    },
+    {
+      "file": "02-cpp.png",
+      "source": "reports/raw/demo_apps.txt",
+      "description": "C++ compilation and scenarios, lines 11–20",
+      "capture_saved_utc": "2026-11-28T07:39:45.042831+00:00",
+      "image_sha256": "7506df50fbf2aaf0e76c79fa4634ee43409a31b5fa0eb2ee3e0ad06c1d43985a",
+      "source_sha256": "806190125c8762b8a5aeb1eda96d9bf01c75a82632f0690793fa62dafec012e5"
+    },
+    {
+      "file": "03-tests.png",
+      "source": "reports/raw/tests.txt",
+      "description": "37 passed",
+      "capture_saved_utc": "2026-11-28T07:37:35.474830+00:00",
+      "image_sha256": "b9094368a3907d3af50c82e0f702349f8ff5d6a296ed70cb8b0774fa1c85111e",
+      "source_sha256": "012eb292c0586e32eb9ebbf8ff0d980d131b4725d9abb450e648f84d90ea3f9f"
+    },
+    {
+      "file": "04-static.png",
+      "source": "reports/RESULTS.md",
+      "description": "Static-analysis comparison",
+      "capture_saved_utc": "2026-11-28T07:40:15.573524+00:00",
+      "image_sha256": "bce9e33c57f9678edb094410e3462a89cbbc2901f4dbb34110bed77cc75276fe",
+      "source_sha256": "7b30fd4c72cd5e2c5ad56326f51d918aaa66906d1add0160921752dd4e14d031"
+    },
+    {
+      "file": "05-asan.png",
+      "source": "reports/raw/dynamic/cpp_faults_ASan/empty.txt",
+      "description": "ASan heap-buffer-overflow diagnostic",
+      "capture_saved_utc": "2026-11-28T07:40:34.158969+00:00",
+      "image_sha256": "55157206718d8314cc39f3c8379ba83618dbb1c9e3d94400bb5bdad655b096f3",
+      "source_sha256": "31eab8ba3068149f3b724ca33baafddc7399ca42924cb1734d2e25a4c4bc057c"
+    }
+  ]
+}

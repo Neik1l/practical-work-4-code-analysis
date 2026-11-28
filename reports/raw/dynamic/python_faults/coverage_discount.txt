@@ -4,15 +4,15 @@ STDOUT:
 
 STDERR:
 Traceback (most recent call last):
-  File "/tmp/lab4_py_hz8o7xoa/python_app/cli.py", line 32, in <module>
+  File "/tmp/lab4_py_h8lu4cx9/python_app/cli.py", line 32, in <module>
     main()
-  File "/tmp/lab4_py_hz8o7xoa/python_app/cli.py", line 28, in main
+  File "/tmp/lab4_py_h8lu4cx9/python_app/cli.py", line 28, in main
     print(run_case(args.case))
           ^^^^^^^^^^^^^^^^^^^
-  File "/tmp/lab4_py_hz8o7xoa/python_app/cli.py", line 18, in run_case
+  File "/tmp/lab4_py_h8lu4cx9/python_app/cli.py", line 18, in run_case
     amount = invoice_total([Service("Мастеринг", 1_000, 1)], 100)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/lab4_py_hz8o7xoa/python_app/studio.py", line 40, in invoice_total
+  File "/tmp/lab4_py_h8lu4cx9/python_app/studio.py", line 40, in invoice_total
     return subtotal // (100 - discount_percent)  # D3: zero division
            ~~~~~~~~~^^~~~~~~~~~~~~~~~~~~~~~~~~~
 ZeroDivisionError: integer division or modulo by zero
