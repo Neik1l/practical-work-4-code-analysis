@@ -20,9 +20,15 @@
     14
   ],
   "table_caption": "Times New Roman 12 pt italic",
+  "table_caption_spacing": "single",
+  "table_width_mm": 170,
+  "table_fill": "white",
+  "table_borders": "black",
+  "numeric_citations_in_text": 0,
+  "figure_captions_present": 0,
   "visual_review": "All 16 final pages inspected after native Word export and PNG rendering",
   "report_sha256": {
-    "Отчет_ПР4.docx": "9d81859da0e8781079b0904f519b3e2b7f887a10bbafaedb6f42889daf356eb3",
-    "Отчет_ПР4.pdf": "58cd0ceab7676b4b18cdd96828484f8de24ca762c2f6132797cdd3cbc0c30570"
+    "Отчет_ПР4.docx": "8ca4cc737bdf4ee306a66ec2c318e1dffe69a0742b016dd71182c35ebc2aae7e",
+    "Отчет_ПР4.pdf": "481d920ec52a5f9a7ba0840e61e928c8de4e8620e08ff1096e0ab2cbee18f987"
   }
 }

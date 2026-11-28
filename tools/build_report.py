@@ -1,5 +1,6 @@
 """Generate the Russian report from measured results (python-docx required)."""
 import json
+import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -8,7 +9,7 @@ from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT, WD_TAB_LEADER
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Mm, Pt, RGBColor
+from docx.shared import Mm, Pt, RGBColor, Twips
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / 'reports'
@@ -66,6 +67,15 @@ settings = d.settings.element
 hyphenation = OxmlElement('w:autoHyphenation')
 hyphenation.set(qn('w:val'), '0')
 settings.append(hyphenation)
+figure_caption = d.styles['Caption']
+figure_caption.font.name = 'Times New Roman'
+figure_caption.font.size = Pt(12)
+figure_caption.font.bold = True
+figure_caption.font.italic = False
+figure_caption.font.color.rgb = RGBColor(0, 0, 0)
+figure_caption.paragraph_format.line_spacing = 1
+figure_caption.paragraph_format.first_line_indent = Mm(0)
+figure_caption.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
 for name in ('TOC 1',):
     if name not in d.styles:
         from docx.enum.style import WD_STYLE_TYPE
@@ -91,6 +101,8 @@ run._r.addnext(field)
 
 def p(text='', bold=False, align=None):
     para = d.add_paragraph()
+    # Citation markers are omitted at the user's request; code indices stay intact.
+    text = re.sub(r'\s+\[\d+(?:\s*[,–-]\s*\d+)*\]', '', text)
     para.add_run(text).bold = bold
     previous = para._p.getprevious()
     para.paragraph_format.space_before = Pt(6) if previous is not None and previous.tag == qn('w:tbl') else Pt(0)
@@ -106,6 +118,37 @@ def heading(text, first=False):
     return para
 
 
+def full_width_table(t, proportions):
+    """Keep both table borders at the text-area boundaries (170 mm)."""
+    available = section.page_width.twips - section.left_margin.twips - section.right_margin.twips
+    widths = [round(available * value / sum(proportions)) for value in proportions]
+    widths[-1] = available - sum(widths[:-1])
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    t.autofit = False
+    for col, width in zip(t.columns, widths):
+        col.width = Twips(width)
+    for row in t.rows:
+        for cell, width in zip(row.cells, widths):
+            cell.width = Twips(width)
+    for tag, values in (
+        ('tblW', {'type': 'dxa', 'w': str(available)}),
+        ('tblInd', {'type': 'dxa', 'w': '0'}),
+    ):
+        element = t._tbl.tblPr.find(qn('w:' + tag))
+        if element is None:
+            element = OxmlElement('w:' + tag)
+            t._tbl.tblPr.append(element)
+        for key, value in values.items():
+            element.set(qn('w:' + key), value)
+    borders = OxmlElement('w:tblBorders')
+    for edge in ('top', 'left', 'bottom', 'right', 'insideH', 'insideV'):
+        border = OxmlElement('w:' + edge)
+        for key, value in (('val', 'single'), ('sz', '6'), ('color', '000000')):
+            border.set(qn('w:' + key), value)
+        borders.append(border)
+    t._tbl.tblPr.append(borders)
+
+
 def table(caption, headers, rows, widths):
     cap = p(caption)
     cap.paragraph_format.first_line_indent = Mm(0)
@@ -116,28 +159,26 @@ def table(caption, headers, rows, widths):
     for run in cap.runs:
         run.font.size = Pt(12)
         run.italic = True
+        run.bold = False
     t = d.add_table(rows=1, cols=len(headers))
-    t.alignment = WD_TABLE_ALIGNMENT.CENTER
-    t.autofit = True
-    for col, width in zip(t.columns, widths):
-        col.width = Mm(width)
     for cell, val in zip(t.rows[0].cells, headers):
         cell.text = str(val)
-        shade = OxmlElement('w:shd')
-        shade.set(qn('w:fill'), 'EEEEEE')
-        cell._tc.get_or_add_tcPr().append(shade)
     repeat = OxmlElement('w:tblHeader')
     t.rows[0]._tr.get_or_add_trPr().append(repeat)
     for values in rows:
         for cell, val in zip(t.add_row().cells, values):
             cell.text = str(val)
+    full_width_table(t, widths)
     for index, row in enumerate(t.rows):
         no_split = OxmlElement('w:cantSplit')
         row._tr.get_or_add_trPr().append(no_split)
         for i, cell in enumerate(row.cells):
-            cell.width = Mm(widths[i])
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
             pr = cell._tc.get_or_add_tcPr()
+            shade = OxmlElement('w:shd')
+            shade.set(qn('w:val'), 'clear')
+            shade.set(qn('w:fill'), 'FFFFFF')
+            pr.append(shade)
             margins = OxmlElement('w:tcMar')
             for edge in ('top', 'left', 'bottom', 'right'):
                 item = OxmlElement('w:' + edge)
@@ -145,13 +186,6 @@ def table(caption, headers, rows, widths):
                 item.set(qn('w:type'), 'dxa')
                 margins.append(item)
             pr.append(margins)
-            borders = OxmlElement('w:tcBorders')
-            for edge in ('top', 'left', 'bottom', 'right'):
-                border = OxmlElement('w:' + edge)
-                for attr, value in [('val', 'single'), ('sz', '4'), ('color', 'D9D9D9')]:
-                    border.set(qn('w:' + attr), value)
-                borders.append(border)
-            pr.append(borders)
             for para in cell.paragraphs:
                 fmt = para.paragraph_format
                 fmt.first_line_indent = Mm(0)
@@ -159,7 +193,9 @@ def table(caption, headers, rows, widths):
                 fmt.space_before, fmt.space_after = Pt(2), Pt(2)
                 para.alignment = WD_ALIGN_PARAGRAPH.CENTER if index == 0 else WD_ALIGN_PARAGRAPH.LEFT
                 for r in para.runs:
+                    r.font.name = 'Times New Roman'
                     r.font.size = Pt(12)
+                    r.font.color.rgb = RGBColor(0, 0, 0)
                     r.bold = index == 0
     return t
 
@@ -369,15 +405,8 @@ for run in cap.runs:
     run.font.size = Pt(12)
     run.italic = True
 code = d.add_table(rows=1, cols=1)
-code.alignment = WD_TABLE_ALIGNMENT.CENTER
+full_width_table(code, [1])
 code.cell(0, 0).text = 'python3 -m venv .venv\nsource .venv/bin/activate\npython -m pip install -r requirements-lock.txt\nbash tools/run_all.sh'
-borders = OxmlElement('w:tblBorders')
-for edge in ('top', 'left', 'bottom', 'right'):
-    border = OxmlElement('w:' + edge)
-    border.set(qn('w:val'), 'single')
-    border.set(qn('w:sz'), '4')
-    borders.append(border)
-code._tbl.tblPr.append(borders)
 for para in code.cell(0, 0).paragraphs:
     para.paragraph_format.first_line_indent = Mm(0)
     para.paragraph_format.line_spacing = 1
