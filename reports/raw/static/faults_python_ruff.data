@@ -1,0 +1,159 @@
+[
+  {
+    "cell": null,
+    "code": "F841",
+    "end_location": {
+      "column": 23,
+      "row": 45
+    },
+    "filename": "C:\\Users\\Neik1l\\Desktop\\Практическая_работа_4_Анализаторы_кода\\repository\\experiments\\static_faults\\studio.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 46
+          },
+          "location": {
+            "column": 1,
+            "row": 45
+          }
+        }
+      ],
+      "message": "Remove assignment to unused variable `unused_calculation`"
+    },
+    "location": {
+      "column": 5,
+      "row": 45
+    },
+    "message": "Local variable `unused_calculation` is assigned to but never used",
+    "name": "unused-variable",
+    "noqa_row": 45,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+  },
+  {
+    "cell": null,
+    "code": "A001",
+    "end_location": {
+      "column": 9,
+      "row": 51
+    },
+    "filename": "C:\\Users\\Neik1l\\Desktop\\Практическая_работа_4_Анализаторы_кода\\repository\\experiments\\static_faults\\studio.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 51
+    },
+    "message": "Variable `list` is shadowing a Python builtin",
+    "name": "builtin-variable-shadowing",
+    "noqa_row": 51,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/builtin-variable-shadowing"
+  },
+  {
+    "cell": null,
+    "code": "B006",
+    "end_location": {
+      "column": 47,
+      "row": 55
+    },
+    "filename": "C:\\Users\\Neik1l\\Desktop\\Практическая_работа_4_Анализаторы_кода\\repository\\experiments\\static_faults\\studio.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "None",
+          "end_location": {
+            "column": 47,
+            "row": 55
+          },
+          "location": {
+            "column": 45,
+            "row": 55
+          }
+        },
+        {
+          "content": "    if cache is None:\n        cache = []\n",
+          "end_location": {
+            "column": 1,
+            "row": 57
+          },
+          "location": {
+            "column": 1,
+            "row": 57
+          }
+        }
+      ],
+      "message": "Replace with `None`; initialize within function"
+    },
+    "location": {
+      "column": 45,
+      "row": 55
+    },
+    "message": "Do not use mutable data structures for argument defaults",
+    "name": "mutable-argument-default",
+    "noqa_row": 55,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/mutable-argument-default"
+  },
+  {
+    "cell": null,
+    "code": "S105",
+    "end_location": {
+      "column": 30,
+      "row": 62
+    },
+    "filename": "C:\\Users\\Neik1l\\Desktop\\Практическая_работа_4_Анализаторы_кода\\repository\\experiments\\static_faults\\studio.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 62
+    },
+    "message": "Possible hardcoded password assigned to: \"TEST_PASSWORD\"",
+    "name": "hardcoded-password-string",
+    "noqa_row": 62,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-password-string"
+  },
+  {
+    "cell": null,
+    "code": "S602",
+    "end_location": {
+      "column": 19,
+      "row": 68
+    },
+    "filename": "C:\\Users\\Neik1l\\Desktop\\Практическая_работа_4_Анализаторы_кода\\repository\\experiments\\static_faults\\studio.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 68
+    },
+    "message": "`subprocess` call with `shell=True` seems safe, but may be changed in the future; consider rewriting without `shell`",
+    "name": "subprocess-popen-with-shell-equals-true",
+    "noqa_row": 68,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/subprocess-popen-with-shell-equals-true"
+  },
+  {
+    "cell": null,
+    "code": "S607",
+    "end_location": {
+      "column": 31,
+      "row": 68
+    },
+    "filename": "C:\\Users\\Neik1l\\Desktop\\Практическая_работа_4_Анализаторы_кода\\repository\\experiments\\static_faults\\studio.py",
+    "fix": null,
+    "location": {
+      "column": 20,
+      "row": 68
+    },
+    "message": "Starting a process with a partial executable path",
+    "name": "start-process-with-partial-path",
+    "noqa_row": 68,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/start-process-with-partial-path"
+  }
+]

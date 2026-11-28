@@ -1,0 +1,6 @@
+$ flawfinder --csv --quiet --dataonly cpp_app/equipment.cpp
+exit=0
+STDOUT:
+File,Line,Column,DefaultLevel,Level,Category,Name,Warning,Suggestion,Note,CWEs,Context,Fingerprint,ToolVersion,RuleId,HelpUri
+
+STDERR:

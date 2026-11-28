@@ -1,0 +1,43 @@
+$ cppcheck --enable=all --xml --xml-version=2 --suppress=missingIncludeSystem experiments/static_faults/equipment.cpp
+exit=0
+STDOUT:
+Checking experiments/static_faults/equipment.cpp ...
+
+STDERR:
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.13.0"/>
+    <errors>
+        <error id="bufferAccessOutOfBounds" severity="error" msg="Buffer is accessed out of bounds: small_buffer" verbose="Buffer is accessed out of bounds: small_buffer" cwe="788" file0="experiments/static_faults/equipment.cpp">
+            <location file="experiments/static_faults/equipment.cpp" line="61" column="17" info="Buffer overrun"/>
+        </error>
+        <error id="incorrectLogicOperator" severity="warning" msg="Logical conjunction always evaluates to false: discount &lt; 0 &amp;&amp; discount &gt; 100." verbose="Logical conjunction always evaluates to false: discount &lt; 0 &amp;&amp; discount &gt; 100. Are these conditions necessary? Did you intend to use || instead? Are the numbers correct? Are you comparing the correct variables?" cwe="570" file0="experiments/static_faults/equipment.cpp">
+            <location file="experiments/static_faults/equipment.cpp" line="57" column="22"/>
+        </error>
+        <error id="memleak" severity="error" msg="Memory leak: leak" verbose="Memory leak: leak" cwe="401" file0="experiments/static_faults/equipment.cpp">
+            <location file="experiments/static_faults/equipment.cpp" line="66" column="1"/>
+            <symbol>leak</symbol>
+        </error>
+        <error id="nullPointer" severity="error" msg="Null pointer dereference: null_pointer" verbose="Null pointer dereference: null_pointer" cwe="476" file0="experiments/static_faults/equipment.cpp">
+            <location file="experiments/static_faults/equipment.cpp" line="65" column="19" info="Null pointer dereference"/>
+            <location file="experiments/static_faults/equipment.cpp" line="64" column="25" info="Assignment &apos;null_pointer=nullptr&apos;, assigned value is 0"/>
+            <symbol>null_pointer</symbol>
+        </error>
+        <error id="constVariablePointer" severity="style" msg="Variable &apos;null_pointer&apos; can be declared as pointer to const" verbose="Variable &apos;null_pointer&apos; can be declared as pointer to const" cwe="398" file0="experiments/static_faults/equipment.cpp">
+            <location file="experiments/static_faults/equipment.cpp" line="64" column="10" info="Variable &apos;null_pointer&apos; can be declared as pointer to const"/>
+            <symbol>null_pointer</symbol>
+        </error>
+        <error id="useStlAlgorithm" severity="style" msg="Consider using std::accumulate algorithm instead of a raw loop." verbose="Consider using std::accumulate algorithm instead of a raw loop." cwe="398" file0="experiments/static_faults/equipment.cpp">
+            <location file="experiments/static_faults/equipment.cpp" line="14" column="15"/>
+        </error>
+        <error id="unreadVariable" severity="style" msg="Variable &apos;unused_counter&apos; is assigned a value that is never used." verbose="Variable &apos;unused_counter&apos; is assigned a value that is never used." cwe="563" file0="experiments/static_faults/equipment.cpp">
+            <location file="experiments/static_faults/equipment.cpp" line="56" column="24"/>
+            <symbol>unused_counter</symbol>
+        </error>
+        <error id="unusedFunction" severity="style" msg="The function &apos;static_defects_demo&apos; is never used." verbose="The function &apos;static_defects_demo&apos; is never used." cwe="561">
+            <location file="experiments/static_faults/equipment.cpp" line="55" column="0"/>
+            <symbol>static_defects_demo</symbol>
+        </error>
+        <error id="checkersReport" severity="information" msg="Active checkers: 161/592 (use --checkers-report=&lt;filename&gt; to see details)" verbose="Active checkers: 161/592 (use --checkers-report=&lt;filename&gt; to see details)"/>
+    </errors>
+</results>

@@ -1,0 +1,6 @@
+$ /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/.venv/bin/python -m coverage json --data-file=/mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/reports/raw/dynamic/python_baseline/coverage.data -o /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/reports/raw/dynamic/python_baseline/coverage.json
+exit=0
+STDOUT:
+
+STDERR:
+Wrote JSON report to /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/reports/raw/dynamic/python_baseline/coverage.json

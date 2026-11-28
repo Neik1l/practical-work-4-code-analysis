@@ -1,0 +1,5 @@
+$ /usr/bin/g++ -std=c++17 -O0 -g -fno-omit-frame-pointer -fsanitize=undefined -fno-sanitize-recover=all -no-pie /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp -o /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_undefined
+exit=0
+STDOUT:
+
+STDERR:

@@ -1,0 +1,6 @@
+$ /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/.venv/bin/python -m coverage run --branch --append --data-file=/mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/reports/raw/dynamic/python_baseline/coverage.data --source=python_app -m python_app.cli --case discount
+exit=0
+STDOUT:
+discount=0 коп.
+
+STDERR:

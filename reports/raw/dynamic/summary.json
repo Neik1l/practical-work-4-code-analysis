@@ -1,0 +1,322 @@
+[
+  {
+    "language": "python",
+    "variant": "baseline",
+    "analyzer": "coverage",
+    "case": "normal",
+    "exit_code": 0,
+    "exception": false,
+    "elapsed_seconds": 4.5394,
+    "observed": "normal=1800 коп.\n"
+  },
+  {
+    "language": "python",
+    "variant": "baseline",
+    "analyzer": "cProfile",
+    "case": "normal",
+    "exit_code": 0,
+    "exception": false,
+    "elapsed_seconds": 0.1118,
+    "observed": "ins.iter}\n        1    0.000    0.000    0.000    0.000 <string>:1(__create_fn__)\n        1    0.000    0.000    0.000    0.000 argparse.py:1816(identity)\n        1    0.000    0.000    0.000    0.000 <frozen importlib._bootstrap>:1014(is_package)\n\n\n"
+  },
+  {
+    "language": "python",
+    "variant": "baseline",
+    "analyzer": "coverage",
+    "case": "empty",
+    "exit_code": 0,
+    "exception": false,
+    "elapsed_seconds": 4.4675,
+    "observed": "empty=None\n"
+  },
+  {
+    "language": "python",
+    "variant": "baseline",
+    "analyzer": "cProfile",
+    "case": "empty",
+    "exit_code": 0,
+    "exception": false,
+    "elapsed_seconds": 0.1765,
+    "observed": "module>)\n        1    0.000    0.000    0.000    0.000 studio.py:25(best_selling)\n        1    0.000    0.000    0.000    0.000 argparse.py:1816(identity)\n        1    0.000    0.000    0.000    0.000 <frozen importlib._bootstrap>:1014(is_package)\n\n\n"
+  },
+  {
+    "language": "python",
+    "variant": "baseline",
+    "analyzer": "coverage",
+    "case": "invalid",
+    "exit_code": 0,
+    "exception": false,
+    "elapsed_seconds": 4.0905,
+    "observed": "invalid=None\n"
+  },
+  {
+    "language": "python",
+    "variant": "baseline",
+    "analyzer": "cProfile",
+    "case": "invalid",
+    "exit_code": 0,
+    "exception": false,
+    "elapsed_seconds": 0.1178,
+    "observed": "il.py:80(ReadError)\n        1    0.000    0.000    0.000    0.000 shutil.py:83(RegistryError)\n        1    0.000    0.000    0.000    0.000 argparse.py:797(ArgumentTypeError)\n        1    0.000    0.000    0.000    0.000 argparse.py:1816(identity)\n\n\n"
+  },
+  {
+    "language": "python",
+    "variant": "baseline",
+    "analyzer": "coverage",
+    "case": "discount",
+    "exit_code": 0,
+    "exception": false,
+    "elapsed_seconds": 3.4518,
+    "observed": "discount=0 коп.\n"
+  },
+  {
+    "language": "python",
+    "variant": "baseline",
+    "analyzer": "cProfile",
+    "case": "discount",
+    "exit_code": 0,
+    "exception": false,
+    "elapsed_seconds": 0.1281,
+    "observed": "e>)\n        1    0.000    0.000    0.000    0.000 shutil.py:73(SpecialFileError)\n        1    0.000    0.000    0.000    0.000 shutil.py:83(RegistryError)\n        1    0.000    0.000    0.000    0.000 <frozen importlib._bootstrap>:1014(is_package)\n\n\n"
+  },
+  {
+    "language": "python",
+    "variant": "faults",
+    "analyzer": "coverage",
+    "case": "normal",
+    "exit_code": 0,
+    "exception": false,
+    "elapsed_seconds": 4.1864,
+    "observed": "normal=1800 коп.\n"
+  },
+  {
+    "language": "python",
+    "variant": "faults",
+    "analyzer": "cProfile",
+    "case": "normal",
+    "exit_code": 0,
+    "exception": false,
+    "elapsed_seconds": 0.1371,
+    "observed": "Error)\n        1    0.000    0.000    0.000    0.000 shutil.py:87(_GiveupOnFastCopy)\n        1    0.000    0.000    0.000    0.000 shutil.py:80(ReadError)\n        1    0.000    0.000    0.000    0.000 <frozen importlib._bootstrap>:1014(is_package)\n\n\n"
+  },
+  {
+    "language": "python",
+    "variant": "faults",
+    "analyzer": "coverage",
+    "case": "empty",
+    "exit_code": 1,
+    "exception": true,
+    "elapsed_seconds": 4.1102,
+    "observed": "e \"/tmp/lab4_py_hz8o7xoa/python_app/studio.py\", line 28, in best_selling\n    return max(services, key=lambda item: item.quantity)  # D2: empty list\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: max() iterable argument is empty\n"
+  },
+  {
+    "language": "python",
+    "variant": "faults",
+    "analyzer": "cProfile",
+    "case": "empty",
+    "exit_code": 1,
+    "exception": true,
+    "elapsed_seconds": 0.1409,
+    "observed": "e \"/tmp/lab4_py_hz8o7xoa/python_app/studio.py\", line 28, in best_selling\n    return max(services, key=lambda item: item.quantity)  # D2: empty list\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: max() iterable argument is empty\n"
+  },
+  {
+    "language": "python",
+    "variant": "faults",
+    "analyzer": "coverage",
+    "case": "invalid",
+    "exit_code": 1,
+    "exception": true,
+    "elapsed_seconds": 4.1232,
+    "observed": "                 ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lab4_py_hz8o7xoa/python_app/studio.py\", line 21, in parse_quantity\n    return int(raw)  # D1: repeat failing conversion\n           ^^^^^^^^\nValueError: invalid literal for int() with base 10: 'two'\n"
+  },
+  {
+    "language": "python",
+    "variant": "faults",
+    "analyzer": "cProfile",
+    "case": "invalid",
+    "exit_code": 1,
+    "exception": true,
+    "elapsed_seconds": 0.1093,
+    "observed": "                 ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/lab4_py_hz8o7xoa/python_app/studio.py\", line 21, in parse_quantity\n    return int(raw)  # D1: repeat failing conversion\n           ^^^^^^^^\nValueError: invalid literal for int() with base 10: 'two'\n"
+  },
+  {
+    "language": "python",
+    "variant": "faults",
+    "analyzer": "coverage",
+    "case": "discount",
+    "exit_code": 1,
+    "exception": true,
+    "elapsed_seconds": 3.6517,
+    "observed": "  File \"/tmp/lab4_py_hz8o7xoa/python_app/studio.py\", line 40, in invoice_total\n    return subtotal // (100 - discount_percent)  # D3: zero division\n           ~~~~~~~~~^^~~~~~~~~~~~~~~~~~~~~~~~~~\nZeroDivisionError: integer division or modulo by zero\n"
+  },
+  {
+    "language": "python",
+    "variant": "faults",
+    "analyzer": "cProfile",
+    "case": "discount",
+    "exit_code": 1,
+    "exception": true,
+    "elapsed_seconds": 0.1121,
+    "observed": "  File \"/tmp/lab4_py_hz8o7xoa/python_app/studio.py\", line 40, in invoice_total\n    return subtotal // (100 - discount_percent)  # D3: zero division\n           ~~~~~~~~~^^~~~~~~~~~~~~~~~~~~~~~~~~~\nZeroDivisionError: integer division or modulo by zero\n"
+  },
+  {
+    "language": "cpp",
+    "variant": "baseline",
+    "analyzer": "ASan",
+    "case": "normal",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0165,
+    "observed": ""
+  },
+  {
+    "language": "cpp",
+    "variant": "baseline",
+    "analyzer": "ASan",
+    "case": "empty",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0095,
+    "observed": ""
+  },
+  {
+    "language": "cpp",
+    "variant": "baseline",
+    "analyzer": "ASan",
+    "case": "overflow",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0104,
+    "observed": ""
+  },
+  {
+    "language": "cpp",
+    "variant": "baseline",
+    "analyzer": "ASan",
+    "case": "dangling",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0098,
+    "observed": ""
+  },
+  {
+    "language": "cpp",
+    "variant": "baseline",
+    "analyzer": "UBSan",
+    "case": "normal",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0087,
+    "observed": ""
+  },
+  {
+    "language": "cpp",
+    "variant": "baseline",
+    "analyzer": "UBSan",
+    "case": "empty",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0063,
+    "observed": ""
+  },
+  {
+    "language": "cpp",
+    "variant": "baseline",
+    "analyzer": "UBSan",
+    "case": "overflow",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0051,
+    "observed": ""
+  },
+  {
+    "language": "cpp",
+    "variant": "baseline",
+    "analyzer": "UBSan",
+    "case": "dangling",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0061,
+    "observed": ""
+  },
+  {
+    "language": "cpp",
+    "variant": "faults",
+    "analyzer": "ASan",
+    "case": "normal",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0134,
+    "observed": ""
+  },
+  {
+    "language": "cpp",
+    "variant": "faults",
+    "analyzer": "ASan",
+    "case": "empty",
+    "exit_code": 1,
+    "detected": true,
+    "elapsed_seconds": 0.0378,
+    "observed": "07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==489==ABORTING\n"
+  },
+  {
+    "language": "cpp",
+    "variant": "faults",
+    "analyzer": "ASan",
+    "case": "overflow",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0108,
+    "observed": ""
+  },
+  {
+    "language": "cpp",
+    "variant": "faults",
+    "analyzer": "ASan",
+    "case": "dangling",
+    "exit_code": 1,
+    "detected": false,
+    "elapsed_seconds": 0.0243,
+    "observed": "07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==492==ABORTING\n"
+  },
+  {
+    "language": "cpp",
+    "variant": "faults",
+    "analyzer": "UBSan",
+    "case": "normal",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0059,
+    "observed": ""
+  },
+  {
+    "language": "cpp",
+    "variant": "faults",
+    "analyzer": "UBSan",
+    "case": "empty",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0064,
+    "observed": ""
+  },
+  {
+    "language": "cpp",
+    "variant": "faults",
+    "analyzer": "UBSan",
+    "case": "overflow",
+    "exit_code": 1,
+    "detected": true,
+    "elapsed_seconds": 0.029,
+    "observed": "/experiments/dynamic_faults/equipment.cpp:53\n    #2 0x7b6a5ea2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)\n    #3 0x7b6a5ea2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)\n    #4 0x4024f4 in _start (/mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_undefined+0x4024f4) (BuildId: 3b629342b601ac1af6b5070e38355fa6ece946f8)\n\n"
+  },
+  {
+    "language": "cpp",
+    "variant": "faults",
+    "analyzer": "UBSan",
+    "case": "dangling",
+    "exit_code": 0,
+    "detected": false,
+    "elapsed_seconds": 0.0088,
+    "observed": ""
+  }
+]

@@ -1,0 +1,6 @@
+$ /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_baseline_undefined --case dangling
+exit=0
+STDOUT:
+dangling=2500
+
+STDERR:

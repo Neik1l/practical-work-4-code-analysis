@@ -1,0 +1,6 @@
+$ pylint --ignore-paths= --output-format=json python_app/studio.py
+exit=0
+STDOUT:
+[]
+
+STDERR:

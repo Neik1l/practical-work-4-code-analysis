@@ -1,0 +1,6 @@
+$ /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/.venv/bin/python -m coverage run --branch --append --data-file=/mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/reports/raw/dynamic/python_faults/coverage.data --source=python_app -m python_app.cli --case normal
+exit=0
+STDOUT:
+normal=1800 коп.
+
+STDERR:

@@ -1,0 +1,56 @@
+$ /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_address --case empty
+exit=1
+STDOUT:
+
+STDERR:
+=================================================================
+==489==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x50200000001c at pc 0x000000402808 bp 0x7ffd2c0a12c0 sp 0x7ffd2c0a12b0
+READ of size 4 at 0x50200000001c thread T0
+    #0 0x402807 in average_cost(std::vector<int, std::allocator<int> > const&) /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:12
+    #1 0x403815 in main /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:50
+    #2 0x7b8bd1c2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #3 0x7b8bd1c2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #4 0x4025d4 in _start (/mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_address+0x4025d4) (BuildId: f61cf3595c08c6e4bcd1232d7718cb3c035088f6)
+
+0x50200000001c is located 8 bytes after 4-byte region [0x502000000010,0x502000000014)
+allocated by thread T0 here:
+    #0 0x7b8bd24fe6c8 in operator new[](unsigned long) ../../../../src/libsanitizer/asan/asan_new_delete.cpp:98
+    #1 0x40277e in average_cost(std::vector<int, std::allocator<int> > const&) /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:11
+    #2 0x403815 in main /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:50
+    #3 0x7b8bd1c2a1c9  (/lib/x86_64-linux-gnu/libc.so.6+0x2a1c9) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #4 0x7b8bd1c2a28a in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x2a28a) (BuildId: 8e9fd827446c24067541ac5390e6f527fb5947bb)
+    #5 0x4025d4 in _start (/mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_address+0x4025d4) (BuildId: f61cf3595c08c6e4bcd1232d7718cb3c035088f6)
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/experiments/dynamic_faults/equipment.cpp:12 in average_cost(std::vector<int, std::allocator<int> > const&)
+Shadow bytes around the buggy address:
+  0x501ffffffd80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501ffffffe00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501ffffffe80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501fffffff00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x501fffffff80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x502000000000: fa fa 04[fa]fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000080: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000100: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000180: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000200: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x502000000280: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==489==ABORTING

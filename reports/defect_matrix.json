@@ -1,0 +1,28 @@
+{
+  "python": [
+    ["S1 Неиспользуемая переменная", "Нет", "Да", "Нет"],
+    ["S2 Затенение имени list", "Да", "Да", "Нет"],
+    ["S3 Изменяемый аргумент по умолчанию", "Да", "Да", "Нет"],
+    ["S4 Фиктивный пароль в коде", "Нет", "Да", "Да"],
+    ["S5 Выполнение через shell=True", "Нет", "Да", "Да"]
+  ],
+  "cpp": [
+    ["S1 Неиспользуемая переменная", "Да", "Нет", "Да"],
+    ["S2 Невыполнимое условие", "Да", "Нет", "Нет"],
+    ["S3 Переполнение буфера", "Да", "Да", "Да"],
+    ["S4 Утечка new int[16]", "Да", "Нет", "Нет"],
+    ["S5 Разыменование nullptr", "Да", "Нет", "Да"]
+  ],
+  "evidence": {
+    "python_S1": "Ruff F841:45; Pylint ignores unused_ prefix",
+    "python_S2": "Pylint W0622:51; Ruff A001:51",
+    "python_S3": "Pylint W0102:55; Ruff B006:55",
+    "python_S4": "Ruff S105:62; Bandit B105:62",
+    "python_S5": "Ruff S602,S607:68; Bandit B602,B607:68; B404:67 is a separate import warning",
+    "cpp_S1": "Cppcheck unreadVariable:56; GCC -Wunused-variable:56",
+    "cpp_S2": "Cppcheck incorrectLogicOperator:57",
+    "cpp_S3": "Cppcheck bufferAccessOutOfBounds:61; Flawfinder FF1013:60,FF1001:61; GCC -Wanalyzer-out-of-bounds and -Wstringop-overflow:61",
+    "cpp_S4": "Cppcheck memleak:66; GCC possible-null-dereference:63 is not a leak diagnosis",
+    "cpp_S5": "Cppcheck nullPointer:65; GCC -Wanalyzer-null-dereference:65"
+  }
+}

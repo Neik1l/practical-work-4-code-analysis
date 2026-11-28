@@ -1,0 +1,6 @@
+$ /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_baseline_address --case overflow
+exit=0
+STDOUT:
+overflow=none
+
+STDERR:

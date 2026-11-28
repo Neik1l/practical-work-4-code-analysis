@@ -1,0 +1,46 @@
+$ pylint --ignore-paths= --output-format=json experiments/static_faults/studio.py
+exit=20
+STDOUT:
+[
+    {
+        "type": "warning",
+        "module": "studio",
+        "obj": "static_fault_shadow",
+        "line": 51,
+        "column": 4,
+        "endLine": 51,
+        "endColumn": 8,
+        "path": "experiments/static_faults/studio.py",
+        "symbol": "redefined-builtin",
+        "message": "Redefining built-in 'list'",
+        "message-id": "W0622"
+    },
+    {
+        "type": "warning",
+        "module": "studio",
+        "obj": "static_fault_mutable",
+        "line": 55,
+        "column": 0,
+        "endLine": 55,
+        "endColumn": 24,
+        "path": "experiments/static_faults/studio.py",
+        "symbol": "dangerous-default-value",
+        "message": "Dangerous default value [] as argument",
+        "message-id": "W0102"
+    },
+    {
+        "type": "convention",
+        "module": "studio",
+        "obj": "static_fault_shell",
+        "line": 67,
+        "column": 4,
+        "endLine": 67,
+        "endColumn": 21,
+        "path": "experiments/static_faults/studio.py",
+        "symbol": "import-outside-toplevel",
+        "message": "Import outside toplevel (subprocess)",
+        "message-id": "C0415"
+    }
+]
+
+STDERR:

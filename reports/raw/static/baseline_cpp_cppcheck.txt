@@ -1,0 +1,16 @@
+$ cppcheck --enable=all --xml --xml-version=2 --suppress=missingIncludeSystem cpp_app/equipment.cpp
+exit=0
+STDOUT:
+Checking cpp_app/equipment.cpp ...
+
+STDERR:
+<?xml version="1.0" encoding="UTF-8"?>
+<results version="2">
+    <cppcheck version="2.13.0"/>
+    <errors>
+        <error id="useStlAlgorithm" severity="style" msg="Consider using std::accumulate algorithm instead of a raw loop." verbose="Consider using std::accumulate algorithm instead of a raw loop." cwe="398" file0="cpp_app/equipment.cpp">
+            <location file="cpp_app/equipment.cpp" line="14" column="15"/>
+        </error>
+        <error id="checkersReport" severity="information" msg="Active checkers: 161/592 (use --checkers-report=&lt;filename&gt; to see details)" verbose="Active checkers: 161/592 (use --checkers-report=&lt;filename&gt; to see details)"/>
+    </errors>
+</results>

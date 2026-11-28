@@ -1,0 +1,5 @@
+$ ruff check --output-format=json --select=E,F,B,S,A python_app/studio.py
+exit=0
+STDOUT:
+[]
+STDERR:

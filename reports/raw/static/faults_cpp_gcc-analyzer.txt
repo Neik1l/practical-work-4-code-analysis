@@ -1,0 +1,1305 @@
+$ g++ -std=c++17 -Wall -Wextra -Wpedantic -fanalyzer -c -o /dev/null experiments/static_faults/equipment.cpp
+exit=0
+STDOUT:
+
+STDERR:
+experiments/static_faults/equipment.cpp: In function ‘void static_defects_demo(int)’:
+experiments/static_faults/equipment.cpp:56:9: warning: unused variable ‘unused_counter’ [-Wunused-variable]
+   56 |     int unused_counter = 42;  // S1: unused variable
+      |         ^~~~~~~~~~~~~~
+experiments/static_faults/equipment.cpp: In function ‘std::optional<int> average_cost(const std::vector<int>&)’:
+experiments/static_faults/equipment.cpp:13:22: warning: use of uninitialized value ‘*<unknown>’ [CWE-457] [-Wanalyzer-use-of-uninitialized-value]
+   13 |     for (int value : values) {
+      |                      ^~~~~~
+  ‘int main(int, char**)’: events 1-2
+    |
+    |   32 | int main(int argc, char* argv[]) {
+    |      |     ^~~~
+    |      |     |
+    |      |     (1) entry to ‘main’
+    |   33 |     const std::string scenario = argc >= 3 && std::string(argv[1]) == "--case"
+    |   34 |                                      ? argv[2] : "normal";
+    |      |                                                  ~~~~~~~~
+    |      |                                                  |
+    |      |                                                  (2) calling ‘std::__cxx11::basic_string<char>::basic_string<>’ from ‘main’
+    |
+    +--> ‘std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::basic_string(const _CharT*, const _Alloc&) [with <template-parameter-2-1> = std::allocator<char>; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’: events 3-6
+           |
+           |/usr/include/c++/13/bits/basic_string.h:641:7:
+           |  641 |       basic_string(const _CharT* __s, const _Alloc& __a = _Alloc())
+           |      |       ^~~~~~~~~~~~
+           |      |       |
+           |      |       (3) entry to ‘std::__cxx11::basic_string<char>::basic_string<>’
+           |......
+           |  645 |         if (__s == 0)
+           |      |         ~~
+           |      |         |
+           |      |         (4) following ‘false’ branch (when ‘__s’ is non-NULL)...
+           |......
+           |  648 |         const _CharT* __end = __s + traits_type::length(__s);
+           |      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~
+           |      |                                                        |
+           |      |                                                        (5) ...to here
+           |      |                                                        (6) calling ‘std::char_traits<char>::length’ from ‘std::__cxx11::basic_string<char>::basic_string<>’
+           |
+           +--> ‘static constexpr std::size_t std::char_traits<char>::length(const char_type*)’: events 7-9
+                  |
+                  |/usr/include/c++/13/bits/char_traits.h:393:7:
+                  |  393 |       length(const char_type* __s)
+                  |      |       ^~~~~~
+                  |      |       |
+                  |      |       (7) entry to ‘std::char_traits<char>::length’
+                  |......
+                  |  396 |         if (std::__is_constant_evaluated())
+                  |      |         ~~
+                  |      |         |
+                  |      |         (8) following ‘false’ branch...
+                  |......
+                  |  399 |         return __builtin_strlen(__s);
+                  |      |                ~~~~~~~~~~~~~~~~~~~~~
+                  |      |                                |
+                  |      |                                (9) ...to here
+                  |
+           <------+
+           |
+         ‘std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::basic_string(const _CharT*, const _Alloc&) [with <template-parameter-2-1> = std::allocator<char>; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’: events 10-11
+           |
+           |/usr/include/c++/13/bits/basic_string.h:648:56:
+           |  648 |         const _CharT* __end = __s + traits_type::length(__s);
+           |      |                                     ~~~~~~~~~~~~~~~~~~~^~~~~
+           |      |                                                        |
+           |      |                                                        (10) returning to ‘std::__cxx11::basic_string<char>::basic_string<>’ from ‘std::char_traits<char>::length’
+           |  649 |         _M_construct(__s, __end, forward_iterator_tag());
+           |      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           |      |                     |
+           |      |                     (11) calling ‘std::__cxx11::basic_string<char>::_M_construct<const char*>’ from ‘std::__cxx11::basic_string<char>::basic_string<>’
+           |
+           +--> ‘void std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_M_construct(_InIterator, _InIterator, std::forward_iterator_tag) [with _FwdIterator = const char*; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’: events 12-13
+                  |
+                  |/usr/include/c++/13/bits/basic_string.tcc:221:7:
+                  |  221 |       basic_string<_CharT, _Traits, _Alloc>::
+                  |      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  |      |       |
+                  |      |       (12) entry to ‘std::__cxx11::basic_string<char>::_M_construct<const char*>’
+                  |......
+                  |  252 |       }
+                  |      |       ~
+                  |      |       |
+                  |      |       (13) calling ‘std::__cxx11::basic_string<char>::_M_construct<const char*>(const char*, const char*, std::forward_iterator_tag)::_Guard::~_Guard’ from ‘std::__cxx11::basic_string<char>::_M_construct<const char*>’
+                  |
+                  +--> ‘std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_M_construct(_InIterator, _InIterator, std::forward_iterator_tag)::_Guard::~_Guard() [with _InIterator = const char*; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’: events 14-16
+                         |
+                         |  242 |           ~_Guard() { if (_M_guarded) _M_guarded->_M_dispose(); }
+                         |      |           ^           ~~                                        ~
+                         |      |           |           |                                         |
+                         |      |           |           (15) following ‘false’ branch...          (16) ...to here
+                         |      |           (14) entry to ‘std::__cxx11::basic_string<char>::_M_construct<const char*>(const char*, const char*, std::forward_iterator_tag)::_Guard::~_Guard’
+                         |
+                  <------+
+                  |
+                ‘void std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_M_construct(_InIterator, _InIterator, std::forward_iterator_tag) [with _FwdIterator = const char*; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’: event 17
+                  |
+                  |  252 |       }
+                  |      |       ^
+                  |      |       |
+                  |      |       (17) returning to ‘std::__cxx11::basic_string<char>::_M_construct<const char*>’ from ‘std::__cxx11::basic_string<char>::_M_construct<const char*>(const char*, const char*, std::forward_iterator_tag)::_Guard::~_Guard’
+                  |
+           <------+
+           |
+         ‘std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::basic_string(const _CharT*, const _Alloc&) [with <template-parameter-2-1> = std::allocator<char>; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’: event 18
+           |
+           |/usr/include/c++/13/bits/basic_string.h:649:21:
+           |  649 |         _M_construct(__s, __end, forward_iterator_tag());
+           |      |         ~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           |      |                     |
+           |      |                     (18) returning to ‘std::__cxx11::basic_string<char>::basic_string<>’ from ‘std::__cxx11::basic_string<char>::_M_construct<const char*>’
+           |
+    <------+
+    |
+  ‘int main(int, char**)’: events 19-20
+    |
+    |experiments/static_faults/equipment.cpp:34:50:
+    |   34 |                                      ? argv[2] : "normal";
+    |      |                                                  ^~~~~~~~
+    |      |                                                  |
+    |      |                                                  (19) returning to ‘main’ from ‘std::__cxx11::basic_string<char>::basic_string<>’
+    |   35 |     if (scenario == "normal") {
+    |      |         ~~~~~~~~~~~~~~~~~~~~                      
+    |      |                  |
+    |      |                  (20) calling ‘std::operator==<char, char_traits<char>, allocator<char> >’ from ‘main’
+    |
+    +--> ‘bool std::operator==(const __cxx11::basic_string<_CharT, _Traits, _Allocator>&, const _CharT*) [with _CharT = char; _Traits = char_traits<char>; _Alloc = allocator<char>]’: events 21-22
+           |
+           |/usr/include/c++/13/bits/basic_string.h:3727:5:
+           | 3727 |     operator==(const basic_string<_CharT, _Traits, _Alloc>& __lhs,
+           |      |     ^~~~~~~~
+           |      |     |
+           |      |     (21) entry to ‘std::operator==<char, char_traits<char>, allocator<char> >’
+           |......
+           | 3730 |       return __lhs.size() == _Traits::length(__rhs)
+           |      |                              ~~~~~~~~~~~~~~~~~~~~~~
+           |      |                                             |
+           |      |                                             (22) calling ‘std::char_traits<char>::length’ from ‘std::operator==<char, char_traits<char>, allocator<char> >’
+           |
+           +--> ‘static constexpr std::size_t std::char_traits<char>::length(const char_type*)’: events 23-25
+                  |
+                  |/usr/include/c++/13/bits/char_traits.h:393:7:
+                  |  393 |       length(const char_type* __s)
+                  |      |       ^~~~~~
+                  |      |       |
+                  |      |       (23) entry to ‘std::char_traits<char>::length’
+                  |......
+                  |  396 |         if (std::__is_constant_evaluated())
+                  |      |         ~~
+                  |      |         |
+                  |      |         (24) following ‘false’ branch...
+                  |......
+                  |  399 |         return __builtin_strlen(__s);
+                  |      |                ~~~~~~~~~~~~~~~~~~~~~
+                  |      |                                |
+                  |      |                                (25) ...to here
+                  |
+           <------+
+           |
+         ‘bool std::operator==(const __cxx11::basic_string<_CharT, _Traits, _Allocator>&, const _CharT*) [with _CharT = char; _Traits = char_traits<char>; _Alloc = allocator<char>]’: event 26
+           |
+           |/usr/include/c++/13/bits/basic_string.h:3730:45:
+           | 3730 |       return __lhs.size() == _Traits::length(__rhs)
+           |      |                              ~~~~~~~~~~~~~~~^~~~~~~
+           |      |                                             |
+           |      |                                             (26) returning to ‘std::operator==<char, char_traits<char>, allocator<char> >’ from ‘std::char_traits<char>::length’
+           |
+    <------+
+    |
+  ‘int main(int, char**)’: events 27-30
+    |
+    |experiments/static_faults/equipment.cpp:35:18:
+    |   35 |     if (scenario == "normal") {
+    |      |     ~~  ~~~~~~~~~^~~~~~~~~~~
+    |      |     |            |
+    |      |     |            (27) returning to ‘main’ from ‘std::operator==<char, char_traits<char>, allocator<char> >’
+    |      |     (28) following ‘true’ branch...
+    |   36 |         std::cout << "normal=" << average_cost({2000, 4000}).value_or(0) << '\n';
+    |      |                      ~~~~~~~~~    ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                      |                        |
+    |      |                      (29) ...to here          (30) calling ‘std::vector<int>::vector’ from ‘main’
+    |
+    +--> ‘std::vector<_Tp, _Alloc>::vector(std::initializer_list<_Tp>, const allocator_type&) [with _Tp = int; _Alloc = std::allocator<int>]’: events 31-32
+           |
+           |/usr/include/c++/13/bits/stl_vector.h:678:7:
+           |  678 |       vector(initializer_list<value_type> __l,
+           |      |       ^~~~~~
+           |      |       |
+           |      |       (31) entry to ‘std::vector<int>::vector’
+           |......
+           |  682 |         _M_range_initialize(__l.begin(), __l.end(),
+           |      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           |      |                            |
+           |      |                            (32) calling ‘std::vector<int>::_M_range_initialize<const int*>’ from ‘std::vector<int>::vector’
+           |  683 |                             random_access_iterator_tag());
+           |      |                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           |
+           +--> ‘void std::vector<_Tp, _Alloc>::_M_range_initialize(_ForwardIterator, _ForwardIterator, std::forward_iterator_tag) [with _ForwardIterator = const int*; _Tp = int; _Alloc = std::allocator<int>]’: events 33-34
+                  |
+                  | 1687 |         _M_range_initialize(_ForwardIterator __first, _ForwardIterator __last,
+                  |      |         ^~~~~~~~~~~~~~~~~~~
+                  |      |         |
+                  |      |         (33) entry to ‘std::vector<int>::_M_range_initialize<const int*>’
+                  |......
+                  | 1692 |             = this->_M_allocate(_S_check_init_len(__n, _M_get_Tp_allocator()));
+                  |      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  |      |                                |
+                  |      |                                (34) calling ‘std::vector<int>::_S_check_init_len’ from ‘std::vector<int>::_M_range_initialize<const int*>’
+                  |
+                  +--> ‘static std::vector<_Tp, _Alloc>::size_type std::vector<_Tp, _Alloc>::_S_check_init_len(size_type, const allocator_type&) [with _Tp = int; _Alloc = std::allocator<int>]’: events 35-36
+                         |
+                         | 1907 |       _S_check_init_len(size_type __n, const allocator_type& __a)
+                         |      |       ^~~~~~~~~~~~~~~~~
+                         |      |       |
+                         |      |       (35) entry to ‘std::vector<int>::_S_check_init_len’
+                         | 1908 |       {
+                         | 1909 |         if (__n > _S_max_size(_Tp_alloc_type(__a)))
+                         |      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                         |      |                              |
+                         |      |                              (36) calling ‘std::vector<int>::_S_max_size’ from ‘std::vector<int>::_S_check_init_len’
+                         |
+                         +--> ‘static std::vector<_Tp, _Alloc>::size_type std::vector<_Tp, _Alloc>::_S_max_size(const _Tp_alloc_type&) [with _Tp = int; _Alloc = std::allocator<int>]’: events 37-38
+                                |
+                                | 1916 |       _S_max_size(const _Tp_alloc_type& __a) _GLIBCXX_NOEXCEPT
+                                |      |       ^~~~~~~~~~~
+                                |      |       |
+                                |      |       (37) entry to ‘std::vector<int>::_S_max_size’
+                                |......
+                                | 1924 |         return (std::min)(__diffmax, __allocmax);
+                                |      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                |      |                          |
+                                |      |                          (38) calling ‘std::min<long unsigned int>’ from ‘std::vector<int>::_S_max_size’
+                                |
+                                +--> ‘constexpr const _Tp& std::min(const _Tp&, const _Tp&) [with _Tp = long unsigned int]’: events 39-41
+                                       |
+                                       |/usr/include/c++/13/bits/stl_algobase.h:233:5:
+                                       |  233 |     min(const _Tp& __a, const _Tp& __b)
+                                       |      |     ^~~
+                                       |      |     |
+                                       |      |     (39) entry to ‘std::min<long unsigned int>’
+                                       |......
+                                       |  238 |       if (__b < __a)
+                                       |      |       ~~
+                                       |      |       |
+                                       |      |       (40) following ‘false’ branch...
+                                       |  239 |         return __b;
+                                       |  240 |       return __a;
+                                       |      |              ~~~
+                                       |      |              |
+                                       |      |              (41) ...to here
+                                       |
+                                <------+
+                                |
+                              ‘static std::vector<_Tp, _Alloc>::size_type std::vector<_Tp, _Alloc>::_S_max_size(const _Tp_alloc_type&) [with _Tp = int; _Alloc = std::allocator<int>]’: event 42
+                                |
+                                |/usr/include/c++/13/bits/stl_vector.h:1924:26:
+                                | 1924 |         return (std::min)(__diffmax, __allocmax);
+                                |      |                ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+                                |      |                          |
+                                |      |                          (42) returning to ‘std::vector<int>::_S_max_size’ from ‘std::min<long unsigned int>’
+                                |
+                         <------+
+                         |
+                       ‘static std::vector<_Tp, _Alloc>::size_type std::vector<_Tp, _Alloc>::_S_check_init_len(size_type, const allocator_type&) [with _Tp = int; _Alloc = std::allocator<int>]’: events 43-45
+                         |
+                         | 1909 |         if (__n > _S_max_size(_Tp_alloc_type(__a)))
+                         |      |         ~~        ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+                         |      |         |                    |
+                         |      |         |                    (43) returning to ‘std::vector<int>::_S_check_init_len’ from ‘std::vector<int>::_S_max_size’
+                         |      |         (44) following ‘false’ branch...
+                         |......
+                         | 1912 |         return __n;
+                         |      |                ~~~            
+                         |      |                |
+                         |      |                (45) ...to here
+                         |
+                  <------+
+                  |
+                ‘void std::vector<_Tp, _Alloc>::_M_range_initialize(_ForwardIterator, _ForwardIterator, std::forward_iterator_tag) [with _ForwardIterator = const int*; _Tp = int; _Alloc = std::allocator<int>]’: events 46-47
+                  |
+                  | 1692 |             = this->_M_allocate(_S_check_init_len(__n, _M_get_Tp_allocator()));
+                  |      |               ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  |      |                                |
+                  |      |                                (46) returning to ‘std::vector<int>::_M_range_initialize<const int*>’ from ‘std::vector<int>::_S_check_init_len’
+                  |      |                                (47) calling ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’ from ‘std::vector<int>::_M_range_initialize<const int*>’
+                  |
+                  +--> ‘std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = int; _Alloc = std::allocator<int>]’: events 48-51
+                         |
+                         |  378 |       _M_allocate(size_t __n)
+                         |      |       ^~~~~~~~~~~
+                         |      |       |
+                         |      |       (48) entry to ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’
+                         |......
+                         |  381 |         return __n != 0 ? _Tr::allocate(_M_impl, __n) : pointer();
+                         |      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                         |      |                         |              ||
+                         |      |                         |              |(50) ...to here
+                         |      |                         |              (51) inlined call to ‘std::allocator_traits<std::allocator<int> >::allocate’ from ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’
+                         |      |                         (49) following ‘true’ branch (when ‘__n != 0’)...
+                         |
+                         +--> ‘static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = int]’: event 52
+                                |
+                                |/usr/include/c++/13/bits/alloc_traits.h:482:28:
+                                |  482 |       { return __a.allocate(__n); }
+                                |      |                ~~~~~~~~~~~~^~~~~
+                                |      |                            |
+                                |      |                            (52) calling ‘std::__new_allocator<int>::allocate’ from ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’
+                                |
+                              ‘_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = int]’: events 53-54
+                                |
+                                |/usr/include/c++/13/bits/new_allocator.h:126:7:
+                                |  126 |       allocate(size_type __n, const void* = static_cast<const void*>(0))
+                                |      |       ^~~~~~~~
+                                |      |       |
+                                |      |       (53) entry to ‘std::__new_allocator<int>::allocate’
+                                |......
+                                |  134 |         if (__builtin_expect(__n > this->_M_max_size(), false))
+                                |      |         ~~
+                                |      |         |
+                                |      |         (54) following ‘false’ branch...
+                                |
+                              ‘_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = int]’: event 55
+                                |
+                                |  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+                                |      |                                                       ^
+                                |      |                                                       |
+                                |      |                                                       (55) ...to here
+                                |
+                              ‘_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = int]’: event 56
+                                |
+                                |  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+                                |      |                                                       ^
+                                |      |                                                       |
+                                |      |                                                       (56) region created on heap here
+                                |
+                         <------+
+                         |
+                       ‘std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = int; _Alloc = std::allocator<int>]’: event 57
+                         |
+                         |/usr/include/c++/13/bits/stl_vector.h:381:40:
+                         |  381 |         return __n != 0 ? _Tr::allocate(_M_impl, __n) : pointer();
+                         |      |                                        ^
+                         |      |                                        |
+                         |      |                                        (57) inlined call to ‘std::allocator_traits<std::allocator<int> >::allocate’ from ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’
+                         |
+                         +--> ‘static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = int]’: event 58
+                                |
+                                |/usr/include/c++/13/bits/alloc_traits.h:482:28:
+                                |  482 |       { return __a.allocate(__n); }
+                                |      |                ~~~~~~~~~~~~^~~~~
+                                |      |                            |
+                                |      |                            (58) returning to ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’ from ‘std::__new_allocator<int>::allocate’
+                                |
+                  <-------------+
+                  |
+                ‘void std::vector<_Tp, _Alloc>::_M_range_initialize(_ForwardIterator, _ForwardIterator, std::forward_iterator_tag) [with _ForwardIterator = const int*; _Tp = int; _Alloc = std::allocator<int>]’: events 59-60
+                  |
+                  |/usr/include/c++/13/bits/stl_vector.h:1692:32:
+                  | 1692 |             = this->_M_allocate(_S_check_init_len(__n, _M_get_Tp_allocator()));
+                  |      |               ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  |      |                                |
+                  |      |                                (59) returning to ‘std::vector<int>::_M_range_initialize<const int*>’ from ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’
+                  |......
+                  | 1695 |             std::__uninitialized_copy_a(__first, __last,
+                  |      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  |      |                                        |
+                  |      |                                        (60) calling ‘std::__uninitialized_copy_a<const int*, int*, int>’ from ‘std::vector<int>::_M_range_initialize<const int*>’
+                  | 1696 |                                         this->_M_impl._M_start,
+                  |      |                                         ~~~~~~~~~~~~~~~~~~~~~~~
+                  | 1697 |                                         _M_get_Tp_allocator());
+                  |      |                                         ~~~~~~~~~~~~~~~~~~~~~~
+                  |
+                  +--> ‘_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = const int*; _ForwardIterator = int*; _Tp = int]’: events 61-62
+                         |
+                         |/usr/include/c++/13/bits/stl_uninitialized.h:366:5:
+                         |  366 |     __uninitialized_copy_a(_InputIterator __first, _InputIterator __last,
+                         |      |     ^~~~~~~~~~~~~~~~~~~~~~
+                         |      |     |
+                         |      |     (61) entry to ‘std::__uninitialized_copy_a<const int*, int*, int>’
+                         |......
+                         |  373 |       return std::uninitialized_copy(__first, __last, __result);
+                         |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                         |      |                                     |
+                         |      |                                     (62) calling ‘std::uninitialized_copy<const int*, int*>’ from ‘std::__uninitialized_copy_a<const int*, int*, int>’
+                         |
+                         +--> ‘_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = const int*; _ForwardIterator = int*]’: events 63-64
+                                |
+                                |  163 |     uninitialized_copy(_InputIterator __first, _InputIterator __last,
+                                |      |     ^~~~~~~~~~~~~~~~~~
+                                |      |     |
+                                |      |     (63) entry to ‘std::uninitialized_copy<const int*, int*>’
+                                |......
+                                |  184 |       return std::__uninitialized_copy<__can_memmove && __assignable>::
+                                |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                |  185 |         __uninit_copy(__first, __last, __result);
+                                |      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                |      |                      |
+                                |      |                      (64) calling ‘std::__uninitialized_copy<true>::__uninit_copy<const int*, int*>’ from ‘std::uninitialized_copy<const int*, int*>’
+                                |
+                                +--> ‘static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = const int*; _ForwardIterator = int*]’: events 65-66
+                                       |
+                                       |  145 |         __uninit_copy(_InputIterator __first, _InputIterator __last,
+                                       |      |         ^~~~~~~~~~~~~
+                                       |      |         |
+                                       |      |         (65) entry to ‘std::__uninitialized_copy<true>::__uninit_copy<const int*, int*>’
+                                       |  146 |                       _ForwardIterator __result)
+                                       |  147 |         { return std::copy(__first, __last, __result); }
+                                       |      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                       |      |                           |
+                                       |      |                           (66) calling ‘std::copy<const int*, int*>’ from ‘std::__uninitialized_copy<true>::__uninit_copy<const int*, int*>’
+                                       |
+                                       +--> ‘_OI std::copy(_II, _II, _OI) [with _II = const int*; _OI = int*]’: events 67-68
+                                              |
+                                              |/usr/include/c++/13/bits/stl_algobase.h:624:5:
+                                              |  624 |     copy(_II __first, _II __last, _OI __result)
+                                              |      |     ^~~~
+                                              |      |     |
+                                              |      |     (67) entry to ‘std::copy<const int*, int*>’
+                                              |......
+                                              |  632 |       return std::__copy_move_a<__is_move_iterator<_II>::__value>
+                                              |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                              |  633 |              (std::__miter_base(__first), std::__miter_base(__last), __result);
+                                              |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                              |      |              |
+                                              |      |              (68) calling ‘std::__copy_move_a<false, const int*, int*>’ from ‘std::copy<const int*, int*>’
+                                              |
+                                              +--> ‘_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = const int*; _OI = int*]’: events 69-70
+                                                     |
+                                                     |  538 |     __copy_move_a(_II __first, _II __last, _OI __result)
+                                                     |      |     ^~~~~~~~~~~~~
+                                                     |      |     |
+                                                     |      |     (69) entry to ‘std::__copy_move_a<false, const int*, int*>’
+                                                     |  539 |     {
+                                                     |  540 |       return std::__niter_wrap(__result,
+                                                     |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |      |                               |
+                                                     |      |                               (70) calling ‘std::__copy_move_a1<false, const int*, int*>’ from ‘std::__copy_move_a<false, const int*, int*>’
+                                                     |  541 |                 std::__copy_move_a1<_IsMove>(std::__niter_base(__first),
+                                                     |      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |  542 |                                              std::__niter_base(__last),
+                                                     |      |                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |  543 |                                              std::__niter_base(__result)));
+                                                     |      |                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |
+                                                     +--> ‘_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = const int*; _OI = int*]’: events 71-72
+                                                            |
+                                                            |  532 |     __copy_move_a1(_II __first, _II __last, _OI __result)
+                                                            |      |     ^~~~~~~~~~~~~~
+                                                            |      |     |
+                                                            |      |     (71) entry to ‘std::__copy_move_a1<false, const int*, int*>’
+                                                            |  533 |     { return std::__copy_move_a2<_IsMove>(__first, __last, __result); }
+                                                            |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                            |      |                                          |
+                                                            |      |                                          (72) calling ‘std::__copy_move_a2<false, const int*, int*>’ from ‘std::__copy_move_a1<false, const int*, int*>’
+                                                            |
+                                                            +--> ‘_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = const int*; _OI = int*]’: events 73-74
+                                                                   |
+                                                                   |  497 |     __copy_move_a2(_II __first, _II __last, _OI __result)
+                                                                   |      |     ^~~~~~~~~~~~~~
+                                                                   |      |     |
+                                                                   |      |     (73) entry to ‘std::__copy_move_a2<false, const int*, int*>’
+                                                                   |......
+                                                                   |  505 |       return std::__copy_move<_IsMove, __memcpyable<_OI, _II>::__value,
+                                                                   |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                                   |  506 |                               _Category>::__copy_m(__first, __last, __result);
+                                                                   |      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                                   |      |                                                   |
+                                                                   |      |                                                   (74) calling ‘std::__copy_move<false, true, std::random_access_iterator_tag>::__copy_m<const int, int>’ from ‘std::__copy_move_a2<false, const int*, int*>’
+                                                                   |
+                                                                   +--> ‘static _Up* std::__copy_move<_IsMove, true, std::random_access_iterator_tag>::__copy_m(_Tp*, _Tp*, _Up*) [with _Tp = const int; _Up = int; bool _IsMove = false]’: events 75-79
+                                                                          |
+                                                                          |  433 |         __copy_m(_Tp* __first, _Tp* __last, _Up* __result)
+                                                                          |      |         ^~~~~~~~
+                                                                          |      |         |
+                                                                          |      |         (75) entry to ‘std::__copy_move<false, true, std::random_access_iterator_tag>::__copy_m<const int, int>’
+                                                                          |......
+                                                                          |  436 |           if (__builtin_expect(_Num > 1, true))
+                                                                          |      |           ~~
+                                                                          |      |           |
+                                                                          |      |           (76) following ‘false’ branch...
+                                                                          |  437 |             __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+                                                                          |  438 |           else if (_Num == 1)
+                                                                          |      |                ~~
+                                                                          |      |                |
+                                                                          |      |                (77) ...to here
+                                                                          |      |                (78) following ‘false’ branch (when ‘_Num != 1’)...
+                                                                          |......
+                                                                          |  441 |           return __result + _Num;
+                                                                          |      |                             ~~~~
+                                                                          |      |                             |
+                                                                          |      |                             (79) ...to here
+                                                                          |
+                                                                   <------+
+                                                                   |
+                                                                 ‘_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = const int*; _OI = int*]’: event 80
+                                                                   |
+                                                                   |  505 |       return std::__copy_move<_IsMove, __memcpyable<_OI, _II>::__value,
+                                                                   |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                                   |  506 |                               _Category>::__copy_m(__first, __last, __result);
+                                                                   |      |                               ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                                   |      |                                                   |
+                                                                   |      |                                                   (80) returning to ‘std::__copy_move_a2<false, const int*, int*>’ from ‘std::__copy_move<false, true, std::random_access_iterator_tag>::__copy_m<const int, int>’
+                                                                   |
+                                                            <------+
+                                                            |
+                                                          ‘_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = const int*; _OI = int*]’: event 81
+                                                            |
+                                                            |  533 |     { return std::__copy_move_a2<_IsMove>(__first, __last, __result); }
+                                                            |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                            |      |                                          |
+                                                            |      |                                          (81) returning to ‘std::__copy_move_a1<false, const int*, int*>’ from ‘std::__copy_move_a2<false, const int*, int*>’
+                                                            |
+                                                     <------+
+                                                     |
+                                                   ‘_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = const int*; _OI = int*]’: event 82
+                                                     |
+                                                     |  540 |       return std::__niter_wrap(__result,
+                                                     |      |              ~~~~~~~~~~~~~~~~~^~~~~~~~~~
+                                                     |      |                               |
+                                                     |      |                               (82) returning to ‘std::__copy_move_a<false, const int*, int*>’ from ‘std::__copy_move_a1<false, const int*, int*>’
+                                                     |  541 |                 std::__copy_move_a1<_IsMove>(std::__niter_base(__first),
+                                                     |      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |  542 |                                              std::__niter_base(__last),
+                                                     |      |                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |  543 |                                              std::__niter_base(__result)));
+                                                     |      |                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |
+                                              <------+
+                                              |
+                                            ‘_OI std::copy(_II, _II, _OI) [with _II = const int*; _OI = int*]’: event 83
+                                              |
+                                              |  632 |       return std::__copy_move_a<__is_move_iterator<_II>::__value>
+                                              |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                              |  633 |              (std::__miter_base(__first), std::__miter_base(__last), __result);
+                                              |      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                              |      |              |
+                                              |      |              (83) returning to ‘std::copy<const int*, int*>’ from ‘std::__copy_move_a<false, const int*, int*>’
+                                              |
+                                       <------+
+                                       |
+                                     ‘static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = const int*; _ForwardIterator = int*]’: event 84
+                                       |
+                                       |/usr/include/c++/13/bits/stl_uninitialized.h:147:27:
+                                       |  147 |         { return std::copy(__first, __last, __result); }
+                                       |      |                  ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                       |      |                           |
+                                       |      |                           (84) returning to ‘std::__uninitialized_copy<true>::__uninit_copy<const int*, int*>’ from ‘std::copy<const int*, int*>’
+                                       |
+                                <------+
+                                |
+                              ‘_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = const int*; _ForwardIterator = int*]’: event 85
+                                |
+                                |  184 |       return std::__uninitialized_copy<__can_memmove && __assignable>::
+                                |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                |  185 |         __uninit_copy(__first, __last, __result);
+                                |      |         ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                |      |                      |
+                                |      |                      (85) returning to ‘std::uninitialized_copy<const int*, int*>’ from ‘std::__uninitialized_copy<true>::__uninit_copy<const int*, int*>’
+                                |
+                         <------+
+                         |
+                       ‘_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = const int*; _ForwardIterator = int*; _Tp = int]’: event 86
+                         |
+                         |  373 |       return std::uninitialized_copy(__first, __last, __result);
+                         |      |              ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                         |      |                                     |
+                         |      |                                     (86) returning to ‘std::__uninitialized_copy_a<const int*, int*, int>’ from ‘std::uninitialized_copy<const int*, int*>’
+                         |
+                  <------+
+                  |
+                ‘void std::vector<_Tp, _Alloc>::_M_range_initialize(_ForwardIterator, _ForwardIterator, std::forward_iterator_tag) [with _ForwardIterator = const int*; _Tp = int; _Alloc = std::allocator<int>]’: event 87
+                  |
+                  |/usr/include/c++/13/bits/stl_vector.h:1695:40:
+                  | 1695 |             std::__uninitialized_copy_a(__first, __last,
+                  |      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+                  |      |                                        |
+                  |      |                                        (87) returning to ‘std::vector<int>::_M_range_initialize<const int*>’ from ‘std::__uninitialized_copy_a<const int*, int*, int>’
+                  | 1696 |                                         this->_M_impl._M_start,
+                  |      |                                         ~~~~~~~~~~~~~~~~~~~~~~~
+                  | 1697 |                                         _M_get_Tp_allocator());
+                  |      |                                         ~~~~~~~~~~~~~~~~~~~~~~
+                  |
+           <------+
+           |
+         ‘std::vector<_Tp, _Alloc>::vector(std::initializer_list<_Tp>, const allocator_type&) [with _Tp = int; _Alloc = std::allocator<int>]’: event 88
+           |
+           |  682 |         _M_range_initialize(__l.begin(), __l.end(),
+           |      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~
+           |      |                            |
+           |      |                            (88) returning to ‘std::vector<int>::vector’ from ‘std::vector<int>::_M_range_initialize<const int*>’
+           |  683 |                             random_access_iterator_tag());
+           |      |                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           |
+    <------+
+    |
+  ‘int main(int, char**)’: events 89-90
+    |
+    |experiments/static_faults/equipment.cpp:36:47:
+    |   36 |         std::cout << "normal=" << average_cost({2000, 4000}).value_or(0) << '\n';
+    |      |                                   ~~~~~~~~~~~~^~~~~~~~~~~~~~
+    |      |                                               |
+    |      |                                               (89) returning to ‘main’ from ‘std::vector<int>::vector’
+    |      |                                               (90) calling ‘average_cost’ from ‘main’
+    |
+    +--> ‘std::optional<int> average_cost(const std::vector<int>&)’: events 91-96
+           |
+           |    8 | std::optional<int> average_cost(const std::vector<int>& values) {
+           |      |                    ^~~~~~~~~~~~
+           |      |                    |
+           |      |                    (91) entry to ‘average_cost’
+           |    9 |     if (values.empty()) {
+           |      |     ~~              
+           |      |     |
+           |      |     (92) following ‘false’ branch...
+           |......
+           |   12 |     long long total = 0;
+           |      |               ~~~~~ 
+           |      |               |
+           |      |               (93) ...to here
+           |   13 |     for (int value : values) {
+           |      |                      ~~~~~~
+           |      |                      |
+           |      |                      (94) following ‘true’ branch...
+           |      |                      (95) ...to here
+           |      |                      (96) use of uninitialized value ‘*<unknown>’ here
+           |
+experiments/static_faults/equipment.cpp:13:22: warning: dereference of possibly-NULL ‘__for_begin.__gnu_cxx::__normal_iterator<const int*, std::vector<int> >::_M_current’ [CWE-690] [-Wanalyzer-possible-null-dereference]
+   13 |     for (int value : values) {
+      |                      ^~~~~~
+  ‘int main(int, char**)’: events 1-2
+    |
+    |   32 | int main(int argc, char* argv[]) {
+    |      |     ^~~~
+    |      |     |
+    |      |     (1) entry to ‘main’
+    |   33 |     const std::string scenario = argc >= 3 && std::string(argv[1]) == "--case"
+    |   34 |                                      ? argv[2] : "normal";
+    |      |                                                  ~~~~~~~~
+    |      |                                                  |
+    |      |                                                  (2) calling ‘std::__cxx11::basic_string<char>::basic_string<>’ from ‘main’
+    |
+    +--> ‘std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::basic_string(const _CharT*, const _Alloc&) [with <template-parameter-2-1> = std::allocator<char>; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’: events 3-6
+           |
+           |/usr/include/c++/13/bits/basic_string.h:641:7:
+           |  641 |       basic_string(const _CharT* __s, const _Alloc& __a = _Alloc())
+           |      |       ^~~~~~~~~~~~
+           |      |       |
+           |      |       (3) entry to ‘std::__cxx11::basic_string<char>::basic_string<>’
+           |......
+           |  645 |         if (__s == 0)
+           |      |         ~~
+           |      |         |
+           |      |         (4) following ‘false’ branch (when ‘__s’ is non-NULL)...
+           |......
+           |  648 |         const _CharT* __end = __s + traits_type::length(__s);
+           |      |                                     ~~~~~~~~~~~~~~~~~~~~~~~~
+           |      |                                                        |
+           |      |                                                        (5) ...to here
+           |      |                                                        (6) calling ‘std::char_traits<char>::length’ from ‘std::__cxx11::basic_string<char>::basic_string<>’
+           |
+           +--> ‘static constexpr std::size_t std::char_traits<char>::length(const char_type*)’: events 7-9
+                  |
+                  |/usr/include/c++/13/bits/char_traits.h:393:7:
+                  |  393 |       length(const char_type* __s)
+                  |      |       ^~~~~~
+                  |      |       |
+                  |      |       (7) entry to ‘std::char_traits<char>::length’
+                  |......
+                  |  396 |         if (std::__is_constant_evaluated())
+                  |      |         ~~
+                  |      |         |
+                  |      |         (8) following ‘false’ branch...
+                  |......
+                  |  399 |         return __builtin_strlen(__s);
+                  |      |                ~~~~~~~~~~~~~~~~~~~~~
+                  |      |                                |
+                  |      |                                (9) ...to here
+                  |
+           <------+
+           |
+         ‘std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::basic_string(const _CharT*, const _Alloc&) [with <template-parameter-2-1> = std::allocator<char>; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’: events 10-11
+           |
+           |/usr/include/c++/13/bits/basic_string.h:648:56:
+           |  648 |         const _CharT* __end = __s + traits_type::length(__s);
+           |      |                                     ~~~~~~~~~~~~~~~~~~~^~~~~
+           |      |                                                        |
+           |      |                                                        (10) returning to ‘std::__cxx11::basic_string<char>::basic_string<>’ from ‘std::char_traits<char>::length’
+           |  649 |         _M_construct(__s, __end, forward_iterator_tag());
+           |      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           |      |                     |
+           |      |                     (11) calling ‘std::__cxx11::basic_string<char>::_M_construct<const char*>’ from ‘std::__cxx11::basic_string<char>::basic_string<>’
+           |
+           +--> ‘void std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_M_construct(_InIterator, _InIterator, std::forward_iterator_tag) [with _FwdIterator = const char*; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’: events 12-13
+                  |
+                  |/usr/include/c++/13/bits/basic_string.tcc:221:7:
+                  |  221 |       basic_string<_CharT, _Traits, _Alloc>::
+                  |      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  |      |       |
+                  |      |       (12) entry to ‘std::__cxx11::basic_string<char>::_M_construct<const char*>’
+                  |......
+                  |  252 |       }
+                  |      |       ~
+                  |      |       |
+                  |      |       (13) calling ‘std::__cxx11::basic_string<char>::_M_construct<const char*>(const char*, const char*, std::forward_iterator_tag)::_Guard::~_Guard’ from ‘std::__cxx11::basic_string<char>::_M_construct<const char*>’
+                  |
+                  +--> ‘std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_M_construct(_InIterator, _InIterator, std::forward_iterator_tag)::_Guard::~_Guard() [with _InIterator = const char*; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’: events 14-16
+                         |
+                         |  242 |           ~_Guard() { if (_M_guarded) _M_guarded->_M_dispose(); }
+                         |      |           ^           ~~                                        ~
+                         |      |           |           |                                         |
+                         |      |           |           (15) following ‘false’ branch...          (16) ...to here
+                         |      |           (14) entry to ‘std::__cxx11::basic_string<char>::_M_construct<const char*>(const char*, const char*, std::forward_iterator_tag)::_Guard::~_Guard’
+                         |
+                  <------+
+                  |
+                ‘void std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::_M_construct(_InIterator, _InIterator, std::forward_iterator_tag) [with _FwdIterator = const char*; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’: event 17
+                  |
+                  |  252 |       }
+                  |      |       ^
+                  |      |       |
+                  |      |       (17) returning to ‘std::__cxx11::basic_string<char>::_M_construct<const char*>’ from ‘std::__cxx11::basic_string<char>::_M_construct<const char*>(const char*, const char*, std::forward_iterator_tag)::_Guard::~_Guard’
+                  |
+           <------+
+           |
+         ‘std::__cxx11::basic_string<_CharT, _Traits, _Alloc>::basic_string(const _CharT*, const _Alloc&) [with <template-parameter-2-1> = std::allocator<char>; _CharT = char; _Traits = std::char_traits<char>; _Alloc = std::allocator<char>]’: event 18
+           |
+           |/usr/include/c++/13/bits/basic_string.h:649:21:
+           |  649 |         _M_construct(__s, __end, forward_iterator_tag());
+           |      |         ~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           |      |                     |
+           |      |                     (18) returning to ‘std::__cxx11::basic_string<char>::basic_string<>’ from ‘std::__cxx11::basic_string<char>::_M_construct<const char*>’
+           |
+    <------+
+    |
+  ‘int main(int, char**)’: events 19-20
+    |
+    |experiments/static_faults/equipment.cpp:34:50:
+    |   34 |                                      ? argv[2] : "normal";
+    |      |                                                  ^~~~~~~~
+    |      |                                                  |
+    |      |                                                  (19) returning to ‘main’ from ‘std::__cxx11::basic_string<char>::basic_string<>’
+    |   35 |     if (scenario == "normal") {
+    |      |         ~~~~~~~~~~~~~~~~~~~~                      
+    |      |                  |
+    |      |                  (20) calling ‘std::operator==<char, char_traits<char>, allocator<char> >’ from ‘main’
+    |
+    +--> ‘bool std::operator==(const __cxx11::basic_string<_CharT, _Traits, _Allocator>&, const _CharT*) [with _CharT = char; _Traits = char_traits<char>; _Alloc = allocator<char>]’: events 21-22
+           |
+           |/usr/include/c++/13/bits/basic_string.h:3727:5:
+           | 3727 |     operator==(const basic_string<_CharT, _Traits, _Alloc>& __lhs,
+           |      |     ^~~~~~~~
+           |      |     |
+           |      |     (21) entry to ‘std::operator==<char, char_traits<char>, allocator<char> >’
+           |......
+           | 3730 |       return __lhs.size() == _Traits::length(__rhs)
+           |      |                              ~~~~~~~~~~~~~~~~~~~~~~
+           |      |                                             |
+           |      |                                             (22) calling ‘std::char_traits<char>::length’ from ‘std::operator==<char, char_traits<char>, allocator<char> >’
+           |
+           +--> ‘static constexpr std::size_t std::char_traits<char>::length(const char_type*)’: events 23-25
+                  |
+                  |/usr/include/c++/13/bits/char_traits.h:393:7:
+                  |  393 |       length(const char_type* __s)
+                  |      |       ^~~~~~
+                  |      |       |
+                  |      |       (23) entry to ‘std::char_traits<char>::length’
+                  |......
+                  |  396 |         if (std::__is_constant_evaluated())
+                  |      |         ~~
+                  |      |         |
+                  |      |         (24) following ‘false’ branch...
+                  |......
+                  |  399 |         return __builtin_strlen(__s);
+                  |      |                ~~~~~~~~~~~~~~~~~~~~~
+                  |      |                                |
+                  |      |                                (25) ...to here
+                  |
+           <------+
+           |
+         ‘bool std::operator==(const __cxx11::basic_string<_CharT, _Traits, _Allocator>&, const _CharT*) [with _CharT = char; _Traits = char_traits<char>; _Alloc = allocator<char>]’: event 26
+           |
+           |/usr/include/c++/13/bits/basic_string.h:3730:45:
+           | 3730 |       return __lhs.size() == _Traits::length(__rhs)
+           |      |                              ~~~~~~~~~~~~~~~^~~~~~~
+           |      |                                             |
+           |      |                                             (26) returning to ‘std::operator==<char, char_traits<char>, allocator<char> >’ from ‘std::char_traits<char>::length’
+           |
+    <------+
+    |
+  ‘int main(int, char**)’: events 27-30
+    |
+    |experiments/static_faults/equipment.cpp:35:18:
+    |   35 |     if (scenario == "normal") {
+    |      |     ~~  ~~~~~~~~~^~~~~~~~~~~
+    |      |     |            |
+    |      |     |            (27) returning to ‘main’ from ‘std::operator==<char, char_traits<char>, allocator<char> >’
+    |      |     (28) following ‘true’ branch...
+    |   36 |         std::cout << "normal=" << average_cost({2000, 4000}).value_or(0) << '\n';
+    |      |                      ~~~~~~~~~    ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                      |                        |
+    |      |                      (29) ...to here          (30) calling ‘std::vector<int>::vector’ from ‘main’
+    |
+    +--> ‘std::vector<_Tp, _Alloc>::vector(std::initializer_list<_Tp>, const allocator_type&) [with _Tp = int; _Alloc = std::allocator<int>]’: events 31-32
+           |
+           |/usr/include/c++/13/bits/stl_vector.h:678:7:
+           |  678 |       vector(initializer_list<value_type> __l,
+           |      |       ^~~~~~
+           |      |       |
+           |      |       (31) entry to ‘std::vector<int>::vector’
+           |......
+           |  682 |         _M_range_initialize(__l.begin(), __l.end(),
+           |      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           |      |                            |
+           |      |                            (32) calling ‘std::vector<int>::_M_range_initialize<const int*>’ from ‘std::vector<int>::vector’
+           |  683 |                             random_access_iterator_tag());
+           |      |                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           |
+           +--> ‘void std::vector<_Tp, _Alloc>::_M_range_initialize(_ForwardIterator, _ForwardIterator, std::forward_iterator_tag) [with _ForwardIterator = const int*; _Tp = int; _Alloc = std::allocator<int>]’: events 33-34
+                  |
+                  | 1687 |         _M_range_initialize(_ForwardIterator __first, _ForwardIterator __last,
+                  |      |         ^~~~~~~~~~~~~~~~~~~
+                  |      |         |
+                  |      |         (33) entry to ‘std::vector<int>::_M_range_initialize<const int*>’
+                  |......
+                  | 1692 |             = this->_M_allocate(_S_check_init_len(__n, _M_get_Tp_allocator()));
+                  |      |               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  |      |                                |
+                  |      |                                (34) calling ‘std::vector<int>::_S_check_init_len’ from ‘std::vector<int>::_M_range_initialize<const int*>’
+                  |
+                  +--> ‘static std::vector<_Tp, _Alloc>::size_type std::vector<_Tp, _Alloc>::_S_check_init_len(size_type, const allocator_type&) [with _Tp = int; _Alloc = std::allocator<int>]’: events 35-36
+                         |
+                         | 1907 |       _S_check_init_len(size_type __n, const allocator_type& __a)
+                         |      |       ^~~~~~~~~~~~~~~~~
+                         |      |       |
+                         |      |       (35) entry to ‘std::vector<int>::_S_check_init_len’
+                         | 1908 |       {
+                         | 1909 |         if (__n > _S_max_size(_Tp_alloc_type(__a)))
+                         |      |                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                         |      |                              |
+                         |      |                              (36) calling ‘std::vector<int>::_S_max_size’ from ‘std::vector<int>::_S_check_init_len’
+                         |
+                         +--> ‘static std::vector<_Tp, _Alloc>::size_type std::vector<_Tp, _Alloc>::_S_max_size(const _Tp_alloc_type&) [with _Tp = int; _Alloc = std::allocator<int>]’: events 37-38
+                                |
+                                | 1916 |       _S_max_size(const _Tp_alloc_type& __a) _GLIBCXX_NOEXCEPT
+                                |      |       ^~~~~~~~~~~
+                                |      |       |
+                                |      |       (37) entry to ‘std::vector<int>::_S_max_size’
+                                |......
+                                | 1924 |         return (std::min)(__diffmax, __allocmax);
+                                |      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                |      |                          |
+                                |      |                          (38) calling ‘std::min<long unsigned int>’ from ‘std::vector<int>::_S_max_size’
+                                |
+                                +--> ‘constexpr const _Tp& std::min(const _Tp&, const _Tp&) [with _Tp = long unsigned int]’: events 39-41
+                                       |
+                                       |/usr/include/c++/13/bits/stl_algobase.h:233:5:
+                                       |  233 |     min(const _Tp& __a, const _Tp& __b)
+                                       |      |     ^~~
+                                       |      |     |
+                                       |      |     (39) entry to ‘std::min<long unsigned int>’
+                                       |......
+                                       |  238 |       if (__b < __a)
+                                       |      |       ~~
+                                       |      |       |
+                                       |      |       (40) following ‘false’ branch...
+                                       |  239 |         return __b;
+                                       |  240 |       return __a;
+                                       |      |              ~~~
+                                       |      |              |
+                                       |      |              (41) ...to here
+                                       |
+                                <------+
+                                |
+                              ‘static std::vector<_Tp, _Alloc>::size_type std::vector<_Tp, _Alloc>::_S_max_size(const _Tp_alloc_type&) [with _Tp = int; _Alloc = std::allocator<int>]’: event 42
+                                |
+                                |/usr/include/c++/13/bits/stl_vector.h:1924:26:
+                                | 1924 |         return (std::min)(__diffmax, __allocmax);
+                                |      |                ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~
+                                |      |                          |
+                                |      |                          (42) returning to ‘std::vector<int>::_S_max_size’ from ‘std::min<long unsigned int>’
+                                |
+                         <------+
+                         |
+                       ‘static std::vector<_Tp, _Alloc>::size_type std::vector<_Tp, _Alloc>::_S_check_init_len(size_type, const allocator_type&) [with _Tp = int; _Alloc = std::allocator<int>]’: events 43-45
+                         |
+                         | 1909 |         if (__n > _S_max_size(_Tp_alloc_type(__a)))
+                         |      |         ~~        ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+                         |      |         |                    |
+                         |      |         |                    (43) returning to ‘std::vector<int>::_S_check_init_len’ from ‘std::vector<int>::_S_max_size’
+                         |      |         (44) following ‘false’ branch...
+                         |......
+                         | 1912 |         return __n;
+                         |      |                ~~~            
+                         |      |                |
+                         |      |                (45) ...to here
+                         |
+                  <------+
+                  |
+                ‘void std::vector<_Tp, _Alloc>::_M_range_initialize(_ForwardIterator, _ForwardIterator, std::forward_iterator_tag) [with _ForwardIterator = const int*; _Tp = int; _Alloc = std::allocator<int>]’: events 46-47
+                  |
+                  | 1692 |             = this->_M_allocate(_S_check_init_len(__n, _M_get_Tp_allocator()));
+                  |      |               ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  |      |                                |
+                  |      |                                (46) returning to ‘std::vector<int>::_M_range_initialize<const int*>’ from ‘std::vector<int>::_S_check_init_len’
+                  |      |                                (47) calling ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’ from ‘std::vector<int>::_M_range_initialize<const int*>’
+                  |
+                  +--> ‘std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = int; _Alloc = std::allocator<int>]’: events 48-51
+                         |
+                         |  378 |       _M_allocate(size_t __n)
+                         |      |       ^~~~~~~~~~~
+                         |      |       |
+                         |      |       (48) entry to ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’
+                         |......
+                         |  381 |         return __n != 0 ? _Tr::allocate(_M_impl, __n) : pointer();
+                         |      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                         |      |                         |              ||
+                         |      |                         |              |(50) ...to here
+                         |      |                         |              (51) inlined call to ‘std::allocator_traits<std::allocator<int> >::allocate’ from ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’
+                         |      |                         (49) following ‘true’ branch (when ‘__n != 0’)...
+                         |
+                         +--> ‘static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = int]’: event 52
+                                |
+                                |/usr/include/c++/13/bits/alloc_traits.h:482:28:
+                                |  482 |       { return __a.allocate(__n); }
+                                |      |                ~~~~~~~~~~~~^~~~~
+                                |      |                            |
+                                |      |                            (52) calling ‘std::__new_allocator<int>::allocate’ from ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’
+                                |
+                              ‘_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = int]’: events 53-54
+                                |
+                                |/usr/include/c++/13/bits/new_allocator.h:126:7:
+                                |  126 |       allocate(size_type __n, const void* = static_cast<const void*>(0))
+                                |      |       ^~~~~~~~
+                                |      |       |
+                                |      |       (53) entry to ‘std::__new_allocator<int>::allocate’
+                                |......
+                                |  134 |         if (__builtin_expect(__n > this->_M_max_size(), false))
+                                |      |         ~~
+                                |      |         |
+                                |      |         (54) following ‘false’ branch...
+                                |
+                              ‘_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = int]’: event 55
+                                |
+                                |  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+                                |      |                                                       ^
+                                |      |                                                       |
+                                |      |                                                       (55) ...to here
+                                |
+                              ‘_Tp* std::__new_allocator<_Tp>::allocate(size_type, const void*) [with _Tp = int]’: event 56
+                                |
+                                |  151 |         return static_cast<_Tp*>(_GLIBCXX_OPERATOR_NEW(__n * sizeof(_Tp)));
+                                |      |                                                       ^
+                                |      |                                                       |
+                                |      |                                                       (56) this call could return NULL
+                                |
+                         <------+
+                         |
+                       ‘std::_Vector_base<_Tp, _Alloc>::pointer std::_Vector_base<_Tp, _Alloc>::_M_allocate(std::size_t) [with _Tp = int; _Alloc = std::allocator<int>]’: event 57
+                         |
+                         |/usr/include/c++/13/bits/stl_vector.h:381:40:
+                         |  381 |         return __n != 0 ? _Tr::allocate(_M_impl, __n) : pointer();
+                         |      |                                        ^
+                         |      |                                        |
+                         |      |                                        (57) inlined call to ‘std::allocator_traits<std::allocator<int> >::allocate’ from ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’
+                         |
+                         +--> ‘static _Tp* std::allocator_traits<std::allocator<_CharT> >::allocate(allocator_type&, size_type) [with _Tp = int]’: event 58
+                                |
+                                |/usr/include/c++/13/bits/alloc_traits.h:482:28:
+                                |  482 |       { return __a.allocate(__n); }
+                                |      |                ~~~~~~~~~~~~^~~~~
+                                |      |                            |
+                                |      |                            (58) returning to ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’ from ‘std::__new_allocator<int>::allocate’
+                                |
+                  <-------------+
+                  |
+                ‘void std::vector<_Tp, _Alloc>::_M_range_initialize(_ForwardIterator, _ForwardIterator, std::forward_iterator_tag) [with _ForwardIterator = const int*; _Tp = int; _Alloc = std::allocator<int>]’: events 59-60
+                  |
+                  |/usr/include/c++/13/bits/stl_vector.h:1692:32:
+                  | 1692 |             = this->_M_allocate(_S_check_init_len(__n, _M_get_Tp_allocator()));
+                  |      |               ~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  |      |                                |
+                  |      |                                (59) returning to ‘std::vector<int>::_M_range_initialize<const int*>’ from ‘std::_Vector_base<int, std::allocator<int> >::_M_allocate’
+                  |......
+                  | 1695 |             std::__uninitialized_copy_a(__first, __last,
+                  |      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                  |      |                                        |
+                  |      |                                        (60) calling ‘std::__uninitialized_copy_a<const int*, int*, int>’ from ‘std::vector<int>::_M_range_initialize<const int*>’
+                  | 1696 |                                         this->_M_impl._M_start,
+                  |      |                                         ~~~~~~~~~~~~~~~~~~~~~~~
+                  | 1697 |                                         _M_get_Tp_allocator());
+                  |      |                                         ~~~~~~~~~~~~~~~~~~~~~~
+                  |
+                  +--> ‘_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = const int*; _ForwardIterator = int*; _Tp = int]’: events 61-62
+                         |
+                         |/usr/include/c++/13/bits/stl_uninitialized.h:366:5:
+                         |  366 |     __uninitialized_copy_a(_InputIterator __first, _InputIterator __last,
+                         |      |     ^~~~~~~~~~~~~~~~~~~~~~
+                         |      |     |
+                         |      |     (61) entry to ‘std::__uninitialized_copy_a<const int*, int*, int>’
+                         |......
+                         |  373 |       return std::uninitialized_copy(__first, __last, __result);
+                         |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                         |      |                                     |
+                         |      |                                     (62) calling ‘std::uninitialized_copy<const int*, int*>’ from ‘std::__uninitialized_copy_a<const int*, int*, int>’
+                         |
+                         +--> ‘_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = const int*; _ForwardIterator = int*]’: events 63-64
+                                |
+                                |  163 |     uninitialized_copy(_InputIterator __first, _InputIterator __last,
+                                |      |     ^~~~~~~~~~~~~~~~~~
+                                |      |     |
+                                |      |     (63) entry to ‘std::uninitialized_copy<const int*, int*>’
+                                |......
+                                |  184 |       return std::__uninitialized_copy<__can_memmove && __assignable>::
+                                |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                |  185 |         __uninit_copy(__first, __last, __result);
+                                |      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                |      |                      |
+                                |      |                      (64) calling ‘std::__uninitialized_copy<true>::__uninit_copy<const int*, int*>’ from ‘std::uninitialized_copy<const int*, int*>’
+                                |
+                                +--> ‘static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = const int*; _ForwardIterator = int*]’: events 65-66
+                                       |
+                                       |  145 |         __uninit_copy(_InputIterator __first, _InputIterator __last,
+                                       |      |         ^~~~~~~~~~~~~
+                                       |      |         |
+                                       |      |         (65) entry to ‘std::__uninitialized_copy<true>::__uninit_copy<const int*, int*>’
+                                       |  146 |                       _ForwardIterator __result)
+                                       |  147 |         { return std::copy(__first, __last, __result); }
+                                       |      |                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                       |      |                           |
+                                       |      |                           (66) calling ‘std::copy<const int*, int*>’ from ‘std::__uninitialized_copy<true>::__uninit_copy<const int*, int*>’
+                                       |
+                                       +--> ‘_OI std::copy(_II, _II, _OI) [with _II = const int*; _OI = int*]’: events 67-68
+                                              |
+                                              |/usr/include/c++/13/bits/stl_algobase.h:624:5:
+                                              |  624 |     copy(_II __first, _II __last, _OI __result)
+                                              |      |     ^~~~
+                                              |      |     |
+                                              |      |     (67) entry to ‘std::copy<const int*, int*>’
+                                              |......
+                                              |  632 |       return std::__copy_move_a<__is_move_iterator<_II>::__value>
+                                              |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                              |  633 |              (std::__miter_base(__first), std::__miter_base(__last), __result);
+                                              |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                              |      |              |
+                                              |      |              (68) calling ‘std::__copy_move_a<false, const int*, int*>’ from ‘std::copy<const int*, int*>’
+                                              |
+                                              +--> ‘_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = const int*; _OI = int*]’: events 69-70
+                                                     |
+                                                     |  538 |     __copy_move_a(_II __first, _II __last, _OI __result)
+                                                     |      |     ^~~~~~~~~~~~~
+                                                     |      |     |
+                                                     |      |     (69) entry to ‘std::__copy_move_a<false, const int*, int*>’
+                                                     |  539 |     {
+                                                     |  540 |       return std::__niter_wrap(__result,
+                                                     |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |      |                               |
+                                                     |      |                               (70) calling ‘std::__copy_move_a1<false, const int*, int*>’ from ‘std::__copy_move_a<false, const int*, int*>’
+                                                     |  541 |                 std::__copy_move_a1<_IsMove>(std::__niter_base(__first),
+                                                     |      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |  542 |                                              std::__niter_base(__last),
+                                                     |      |                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |  543 |                                              std::__niter_base(__result)));
+                                                     |      |                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |
+                                                     +--> ‘_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = const int*; _OI = int*]’: events 71-72
+                                                            |
+                                                            |  532 |     __copy_move_a1(_II __first, _II __last, _OI __result)
+                                                            |      |     ^~~~~~~~~~~~~~
+                                                            |      |     |
+                                                            |      |     (71) entry to ‘std::__copy_move_a1<false, const int*, int*>’
+                                                            |  533 |     { return std::__copy_move_a2<_IsMove>(__first, __last, __result); }
+                                                            |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                            |      |                                          |
+                                                            |      |                                          (72) calling ‘std::__copy_move_a2<false, const int*, int*>’ from ‘std::__copy_move_a1<false, const int*, int*>’
+                                                            |
+                                                            +--> ‘_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = const int*; _OI = int*]’: events 73-74
+                                                                   |
+                                                                   |  497 |     __copy_move_a2(_II __first, _II __last, _OI __result)
+                                                                   |      |     ^~~~~~~~~~~~~~
+                                                                   |      |     |
+                                                                   |      |     (73) entry to ‘std::__copy_move_a2<false, const int*, int*>’
+                                                                   |......
+                                                                   |  505 |       return std::__copy_move<_IsMove, __memcpyable<_OI, _II>::__value,
+                                                                   |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                                   |  506 |                               _Category>::__copy_m(__first, __last, __result);
+                                                                   |      |                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                                   |      |                                                   |
+                                                                   |      |                                                   (74) calling ‘std::__copy_move<false, true, std::random_access_iterator_tag>::__copy_m<const int, int>’ from ‘std::__copy_move_a2<false, const int*, int*>’
+                                                                   |
+                                                                   +--> ‘static _Up* std::__copy_move<_IsMove, true, std::random_access_iterator_tag>::__copy_m(_Tp*, _Tp*, _Up*) [with _Tp = const int; _Up = int; bool _IsMove = false]’: events 75-79
+                                                                          |
+                                                                          |  433 |         __copy_m(_Tp* __first, _Tp* __last, _Up* __result)
+                                                                          |      |         ^~~~~~~~
+                                                                          |      |         |
+                                                                          |      |         (75) entry to ‘std::__copy_move<false, true, std::random_access_iterator_tag>::__copy_m<const int, int>’
+                                                                          |......
+                                                                          |  436 |           if (__builtin_expect(_Num > 1, true))
+                                                                          |      |           ~~
+                                                                          |      |           |
+                                                                          |      |           (76) following ‘false’ branch...
+                                                                          |  437 |             __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+                                                                          |  438 |           else if (_Num == 1)
+                                                                          |      |                ~~
+                                                                          |      |                |
+                                                                          |      |                (77) ...to here
+                                                                          |      |                (78) following ‘false’ branch (when ‘_Num != 1’)...
+                                                                          |......
+                                                                          |  441 |           return __result + _Num;
+                                                                          |      |                             ~~~~
+                                                                          |      |                             |
+                                                                          |      |                             (79) ...to here
+                                                                          |
+                                                                   <------+
+                                                                   |
+                                                                 ‘_OI std::__copy_move_a2(_II, _II, _OI) [with bool _IsMove = false; _II = const int*; _OI = int*]’: event 80
+                                                                   |
+                                                                   |  505 |       return std::__copy_move<_IsMove, __memcpyable<_OI, _II>::__value,
+                                                                   |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                                   |  506 |                               _Category>::__copy_m(__first, __last, __result);
+                                                                   |      |                               ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                                   |      |                                                   |
+                                                                   |      |                                                   (80) returning to ‘std::__copy_move_a2<false, const int*, int*>’ from ‘std::__copy_move<false, true, std::random_access_iterator_tag>::__copy_m<const int, int>’
+                                                                   |
+                                                            <------+
+                                                            |
+                                                          ‘_OI std::__copy_move_a1(_II, _II, _OI) [with bool _IsMove = false; _II = const int*; _OI = int*]’: event 81
+                                                            |
+                                                            |  533 |     { return std::__copy_move_a2<_IsMove>(__first, __last, __result); }
+                                                            |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                            |      |                                          |
+                                                            |      |                                          (81) returning to ‘std::__copy_move_a1<false, const int*, int*>’ from ‘std::__copy_move_a2<false, const int*, int*>’
+                                                            |
+                                                     <------+
+                                                     |
+                                                   ‘_OI std::__copy_move_a(_II, _II, _OI) [with bool _IsMove = false; _II = const int*; _OI = int*]’: event 82
+                                                     |
+                                                     |  540 |       return std::__niter_wrap(__result,
+                                                     |      |              ~~~~~~~~~~~~~~~~~^~~~~~~~~~
+                                                     |      |                               |
+                                                     |      |                               (82) returning to ‘std::__copy_move_a<false, const int*, int*>’ from ‘std::__copy_move_a1<false, const int*, int*>’
+                                                     |  541 |                 std::__copy_move_a1<_IsMove>(std::__niter_base(__first),
+                                                     |      |                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |  542 |                                              std::__niter_base(__last),
+                                                     |      |                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |  543 |                                              std::__niter_base(__result)));
+                                                     |      |                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                                     |
+                                              <------+
+                                              |
+                                            ‘_OI std::copy(_II, _II, _OI) [with _II = const int*; _OI = int*]’: event 83
+                                              |
+                                              |  632 |       return std::__copy_move_a<__is_move_iterator<_II>::__value>
+                                              |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                              |  633 |              (std::__miter_base(__first), std::__miter_base(__last), __result);
+                                              |      |              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                              |      |              |
+                                              |      |              (83) returning to ‘std::copy<const int*, int*>’ from ‘std::__copy_move_a<false, const int*, int*>’
+                                              |
+                                       <------+
+                                       |
+                                     ‘static _ForwardIterator std::__uninitialized_copy<true>::__uninit_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = const int*; _ForwardIterator = int*]’: event 84
+                                       |
+                                       |/usr/include/c++/13/bits/stl_uninitialized.h:147:27:
+                                       |  147 |         { return std::copy(__first, __last, __result); }
+                                       |      |                  ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                       |      |                           |
+                                       |      |                           (84) returning to ‘std::__uninitialized_copy<true>::__uninit_copy<const int*, int*>’ from ‘std::copy<const int*, int*>’
+                                       |
+                                <------+
+                                |
+                              ‘_ForwardIterator std::uninitialized_copy(_InputIterator, _InputIterator, _ForwardIterator) [with _InputIterator = const int*; _ForwardIterator = int*]’: event 85
+                                |
+                                |  184 |       return std::__uninitialized_copy<__can_memmove && __assignable>::
+                                |      |              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                |  185 |         __uninit_copy(__first, __last, __result);
+                                |      |         ~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                                |      |                      |
+                                |      |                      (85) returning to ‘std::uninitialized_copy<const int*, int*>’ from ‘std::__uninitialized_copy<true>::__uninit_copy<const int*, int*>’
+                                |
+                         <------+
+                         |
+                       ‘_ForwardIterator std::__uninitialized_copy_a(_InputIterator, _InputIterator, _ForwardIterator, allocator<_Tp>&) [with _InputIterator = const int*; _ForwardIterator = int*; _Tp = int]’: event 86
+                         |
+                         |  373 |       return std::uninitialized_copy(__first, __last, __result);
+                         |      |              ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~
+                         |      |                                     |
+                         |      |                                     (86) returning to ‘std::__uninitialized_copy_a<const int*, int*, int>’ from ‘std::uninitialized_copy<const int*, int*>’
+                         |
+                  <------+
+                  |
+                ‘void std::vector<_Tp, _Alloc>::_M_range_initialize(_ForwardIterator, _ForwardIterator, std::forward_iterator_tag) [with _ForwardIterator = const int*; _Tp = int; _Alloc = std::allocator<int>]’: event 87
+                  |
+                  |/usr/include/c++/13/bits/stl_vector.h:1695:40:
+                  | 1695 |             std::__uninitialized_copy_a(__first, __last,
+                  |      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~
+                  |      |                                        |
+                  |      |                                        (87) returning to ‘std::vector<int>::_M_range_initialize<const int*>’ from ‘std::__uninitialized_copy_a<const int*, int*, int>’
+                  | 1696 |                                         this->_M_impl._M_start,
+                  |      |                                         ~~~~~~~~~~~~~~~~~~~~~~~
+                  | 1697 |                                         _M_get_Tp_allocator());
+                  |      |                                         ~~~~~~~~~~~~~~~~~~~~~~
+                  |
+           <------+
+           |
+         ‘std::vector<_Tp, _Alloc>::vector(std::initializer_list<_Tp>, const allocator_type&) [with _Tp = int; _Alloc = std::allocator<int>]’: event 88
+           |
+           |  682 |         _M_range_initialize(__l.begin(), __l.end(),
+           |      |         ~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~
+           |      |                            |
+           |      |                            (88) returning to ‘std::vector<int>::vector’ from ‘std::vector<int>::_M_range_initialize<const int*>’
+           |  683 |                             random_access_iterator_tag());
+           |      |                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+           |
+    <------+
+    |
+  ‘int main(int, char**)’: events 89-90
+    |
+    |experiments/static_faults/equipment.cpp:36:47:
+    |   36 |         std::cout << "normal=" << average_cost({2000, 4000}).value_or(0) << '\n';
+    |      |                                   ~~~~~~~~~~~~^~~~~~~~~~~~~~
+    |      |                                               |
+    |      |                                               (89) returning to ‘main’ from ‘std::vector<int>::vector’
+    |      |                                               (90) calling ‘average_cost’ from ‘main’
+    |
+    +--> ‘std::optional<int> average_cost(const std::vector<int>&)’: events 91-96
+           |
+           |    8 | std::optional<int> average_cost(const std::vector<int>& values) {
+           |      |                    ^~~~~~~~~~~~
+           |      |                    |
+           |      |                    (91) entry to ‘average_cost’
+           |    9 |     if (values.empty()) {
+           |      |     ~~              
+           |      |     |
+           |      |     (92) following ‘false’ branch...
+           |......
+           |   12 |     long long total = 0;
+           |      |               ~~~~~ 
+           |      |               |
+           |      |               (93) ...to here
+           |   13 |     for (int value : values) {
+           |      |                      ~~~~~~
+           |      |                      |
+           |      |                      (94) following ‘true’ branch...
+           |      |                      (95) ...to here
+           |      |                      (96) ‘__for_begin.__gnu_cxx::__normal_iterator<const int*, std::vector<int> >::operator*()’ could be NULL: unchecked value from (56)
+           |
+experiments/static_faults/equipment.cpp: In function ‘void static_defects_demo(int)’:
+experiments/static_faults/equipment.cpp:61:16: warning: stack-based buffer overflow [CWE-121] [-Wanalyzer-out-of-bounds]
+   61 |     std::strcpy(small_buffer, "too_long_literal");  // S3: buffer overflow
+      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  ‘void static_defects_demo(int)’: events 1-2
+    |
+    |   60 |     char small_buffer[4];
+    |      |          ^~~~~~~~~~~~
+    |      |          |
+    |      |          (1) capacity: 4 bytes
+    |   61 |     std::strcpy(small_buffer, "too_long_literal");  // S3: buffer overflow
+    |      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                |
+    |      |                (2) out-of-bounds write from byte 4 till byte 16 but ‘small_buffer’ ends at byte 4
+    |
+experiments/static_faults/equipment.cpp:61:16: note: write of 13 bytes to beyond the end of ‘small_buffer’
+   61 |     std::strcpy(small_buffer, "too_long_literal");  // S3: buffer overflow
+      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+experiments/static_faults/equipment.cpp:61:16: note: valid subscripts for ‘small_buffer’ are ‘[0]’ to ‘[3]’
+experiments/static_faults/equipment.cpp:63:13: warning: dereference of possibly-NULL ‘leak’ [CWE-690] [-Wanalyzer-possible-null-dereference]
+   63 |     leak[0] = 42;
+      |     ~~~~~~~~^~~~
+  ‘void static_defects_demo(int)’: events 1-2
+    |
+    |   62 |     int* leak = new int[16];  // S4: memory leak
+    |      |                           ^
+    |      |                           |
+    |      |                           (1) this call could return NULL
+    |   63 |     leak[0] = 42;
+    |      |     ~~~~~~~~~~~~           
+    |      |             |
+    |      |             (2) ‘leak’ could be NULL: unchecked value from (1)
+    |
+experiments/static_faults/equipment.cpp:65:49: warning: dereference of NULL ‘null_pointer’ [CWE-476] [-Wanalyzer-null-dereference]
+   65 |     std::cout << *null_pointer << small_buffer[0];  // S5: null dereference
+      |                                                 ^
+  ‘void static_defects_demo(int)’: events 1-4
+    |
+    |   64 |     int* null_pointer = nullptr;
+    |      |          ^~~~~~~~~~~~
+    |      |          |
+    |      |          (1) ‘null_pointer’ is NULL
+    |      |          (2) ‘null_pointer’ is NULL
+    |      |          (3) ‘null_pointer’ is NULL
+    |   65 |     std::cout << *null_pointer << small_buffer[0];  // S5: null dereference
+    |      |                                                 ~
+    |      |                                                 |
+    |      |                                                 (4) dereference of NULL ‘null_pointer’
+    |
+experiments/static_faults/equipment.cpp:61:16: warning: ‘void* __builtin_memcpy(void*, const void*, long unsigned int)’ writing 17 bytes into a region of size 4 overflows the destination [-Wstringop-overflow=]
+   61 |     std::strcpy(small_buffer, "too_long_literal");  // S3: buffer overflow
+      |     ~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+experiments/static_faults/equipment.cpp:60:10: note: destination object ‘small_buffer’ of size 4
+   60 |     char small_buffer[4];
+      |          ^~~~~~~~~~~~

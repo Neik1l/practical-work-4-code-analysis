@@ -1,0 +1,216 @@
+[
+  {
+    "status": "executed",
+    "tool": "pylint",
+    "exit_code": 0,
+    "command": [
+      "pylint",
+      "--ignore-paths=",
+      "--output-format=json",
+      "python_app/studio.py"
+    ],
+    "elapsed_seconds": 11.2528,
+    "variant": "baseline",
+    "language": "python",
+    "analyzer": "pylint",
+    "count": 0
+  },
+  {
+    "status": "executed",
+    "tool": "ruff",
+    "exit_code": 0,
+    "command": [
+      "ruff",
+      "check",
+      "--output-format=json",
+      "--select=E,F,B,S,A",
+      "python_app/studio.py"
+    ],
+    "elapsed_seconds": 0.1212,
+    "variant": "baseline",
+    "language": "python",
+    "analyzer": "ruff",
+    "count": 0
+  },
+  {
+    "status": "executed",
+    "tool": "bandit",
+    "exit_code": 0,
+    "command": [
+      "bandit",
+      "-f",
+      "json",
+      "-q",
+      "python_app/studio.py"
+    ],
+    "elapsed_seconds": 4.9308,
+    "variant": "baseline",
+    "language": "python",
+    "analyzer": "bandit",
+    "count": 0
+  },
+  {
+    "status": "executed",
+    "tool": "cppcheck",
+    "exit_code": 0,
+    "command": [
+      "cppcheck",
+      "--enable=all",
+      "--xml",
+      "--xml-version=2",
+      "--suppress=missingIncludeSystem",
+      "cpp_app/equipment.cpp"
+    ],
+    "elapsed_seconds": 0.2076,
+    "variant": "baseline",
+    "language": "cpp",
+    "analyzer": "cppcheck",
+    "count": 1
+  },
+  {
+    "status": "executed",
+    "tool": "flawfinder",
+    "exit_code": 0,
+    "command": [
+      "flawfinder",
+      "--csv",
+      "--quiet",
+      "--dataonly",
+      "cpp_app/equipment.cpp"
+    ],
+    "elapsed_seconds": 0.3307,
+    "variant": "baseline",
+    "language": "cpp",
+    "analyzer": "flawfinder",
+    "count": 0
+  },
+  {
+    "status": "executed",
+    "tool": "g++",
+    "exit_code": 0,
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-fanalyzer",
+      "-c",
+      "-o",
+      "/dev/null",
+      "cpp_app/equipment.cpp"
+    ],
+    "elapsed_seconds": 0.8663,
+    "variant": "baseline",
+    "language": "cpp",
+    "analyzer": "gcc-analyzer",
+    "count": 2
+  },
+  {
+    "status": "executed",
+    "tool": "pylint",
+    "exit_code": 20,
+    "command": [
+      "pylint",
+      "--ignore-paths=",
+      "--output-format=json",
+      "experiments/static_faults/studio.py"
+    ],
+    "elapsed_seconds": 13.1254,
+    "variant": "faults",
+    "language": "python",
+    "analyzer": "pylint",
+    "count": 3
+  },
+  {
+    "status": "executed",
+    "tool": "ruff",
+    "exit_code": 1,
+    "command": [
+      "ruff",
+      "check",
+      "--output-format=json",
+      "--select=E,F,B,S,A",
+      "experiments/static_faults/studio.py"
+    ],
+    "elapsed_seconds": 0.1338,
+    "variant": "faults",
+    "language": "python",
+    "analyzer": "ruff",
+    "count": 6
+  },
+  {
+    "status": "executed",
+    "tool": "bandit",
+    "exit_code": 1,
+    "command": [
+      "bandit",
+      "-f",
+      "json",
+      "-q",
+      "experiments/static_faults/studio.py"
+    ],
+    "elapsed_seconds": 5.6673,
+    "variant": "faults",
+    "language": "python",
+    "analyzer": "bandit",
+    "count": 4
+  },
+  {
+    "status": "executed",
+    "tool": "cppcheck",
+    "exit_code": 0,
+    "command": [
+      "cppcheck",
+      "--enable=all",
+      "--xml",
+      "--xml-version=2",
+      "--suppress=missingIncludeSystem",
+      "experiments/static_faults/equipment.cpp"
+    ],
+    "elapsed_seconds": 0.2094,
+    "variant": "faults",
+    "language": "cpp",
+    "analyzer": "cppcheck",
+    "count": 8
+  },
+  {
+    "status": "executed",
+    "tool": "flawfinder",
+    "exit_code": 0,
+    "command": [
+      "flawfinder",
+      "--csv",
+      "--quiet",
+      "--dataonly",
+      "experiments/static_faults/equipment.cpp"
+    ],
+    "elapsed_seconds": 0.3287,
+    "variant": "faults",
+    "language": "cpp",
+    "analyzer": "flawfinder",
+    "count": 2
+  },
+  {
+    "status": "executed",
+    "tool": "g++",
+    "exit_code": 0,
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Wpedantic",
+      "-fanalyzer",
+      "-c",
+      "-o",
+      "/dev/null",
+      "experiments/static_faults/equipment.cpp"
+    ],
+    "elapsed_seconds": 0.9413,
+    "variant": "faults",
+    "language": "cpp",
+    "analyzer": "gcc-analyzer",
+    "count": 7
+  }
+]

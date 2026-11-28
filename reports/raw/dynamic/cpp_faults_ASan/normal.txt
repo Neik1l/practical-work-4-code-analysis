@@ -1,0 +1,6 @@
+$ /mnt/c/Users/Neik1l/Desktop/Практическая_работа_4_Анализаторы_кода/repository/build/equipment_faults_address --case normal
+exit=0
+STDOUT:
+normal=3000
+
+STDERR:
